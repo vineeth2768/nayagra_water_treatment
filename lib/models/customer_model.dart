@@ -49,6 +49,8 @@ class CustomerModel {
   final int totalServicesCompleted;
   final List<CustomerProduct> products;
   final int serviceIntervalMonths;
+  final String? assignedTechnicianId;
+  final String? assignedTechnicianName;
 
   CustomerModel({
     required this.id,
@@ -74,6 +76,8 @@ class CustomerModel {
     this.totalServicesCompleted = 0,
     this.products = const [],
     this.serviceIntervalMonths = AppConstants.defaultServiceIntervalMonths,
+    this.assignedTechnicianId,
+    this.assignedTechnicianName,
   });
 
   Map<String, dynamic> toMap() {
@@ -100,6 +104,8 @@ class CustomerModel {
       'totalServicesCompleted': totalServicesCompleted,
       'products': products.map((p) => p.toMap()).toList(),
       'serviceIntervalMonths': serviceIntervalMonths,
+      'assignedTechnicianId': assignedTechnicianId,
+      'assignedTechnicianName': assignedTechnicianName,
     };
   }
 
@@ -151,6 +157,8 @@ class CustomerModel {
       totalServicesCompleted: (map['totalServicesCompleted'] as num?)?.toInt() ?? 0,
       products: parsedProducts,
       serviceIntervalMonths: (map['serviceIntervalMonths'] as num?)?.toInt() ?? AppConstants.defaultServiceIntervalMonths,
+      assignedTechnicianId: map['assignedTechnicianId'],
+      assignedTechnicianName: map['assignedTechnicianName'],
     );
   }
 
@@ -178,6 +186,9 @@ class CustomerModel {
     int? totalServicesCompleted,
     List<CustomerProduct>? products,
     int? serviceIntervalMonths,
+    String? assignedTechnicianId,
+    String? assignedTechnicianName,
+    bool clearAssignedTechnician = false,
   }) {
     return CustomerModel(
       id: id ?? this.id,
@@ -203,6 +214,8 @@ class CustomerModel {
       totalServicesCompleted: totalServicesCompleted ?? this.totalServicesCompleted,
       products: products ?? this.products,
       serviceIntervalMonths: serviceIntervalMonths ?? this.serviceIntervalMonths,
+      assignedTechnicianId: clearAssignedTechnician ? null : (assignedTechnicianId ?? this.assignedTechnicianId),
+      assignedTechnicianName: clearAssignedTechnician ? null : (assignedTechnicianName ?? this.assignedTechnicianName),
     );
   }
 }

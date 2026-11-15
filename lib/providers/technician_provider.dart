@@ -77,7 +77,7 @@ class TechnicianProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> addTechnician(TechnicianModel technician) async {
+  Future<TechnicianModel?> addTechnician(TechnicianModel technician) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -88,12 +88,12 @@ class TechnicianProvider extends ChangeNotifier {
       _allTechnicians.insert(0, saved);
       _isLoading = false;
       notifyListeners();
-      return true;
+      return saved;
     } catch (e) {
       _isLoading = false;
       _errorMessage = e.toString();
       notifyListeners();
-      return false;
+      return null;
     }
   }
 

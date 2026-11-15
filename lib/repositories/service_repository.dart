@@ -112,6 +112,7 @@ class ServiceRepository {
       serviceNumber: 1,
       serviceDate: firstServiceDate,
       status: AppConstants.statusUpcoming,
+      technicianName: customer.assignedTechnicianName,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

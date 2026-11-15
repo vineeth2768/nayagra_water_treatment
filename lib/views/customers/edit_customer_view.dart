@@ -13,6 +13,8 @@ import '../../routes/route_names.dart';
 import '../../widgets/main_layout.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/custom_dropdown.dart';
+import '../../providers/technician_provider.dart';
+import '../../widgets/add_edit_technician_dialog.dart';
 
 class _ProductItemController {
   final TextEditingController nameController;
@@ -55,6 +57,10 @@ class _EditCustomerViewState extends State<EditCustomerView> {
   late int _serviceIntervalMonths;
   late String _plantType;
   DateTime? _firstContactDate;
+
+  // Technician
+  String? _selectedTechnicianId;
+  String? _selectedTechnicianName;
 
   final List<_ProductItemController> _productControllers = [];
 
@@ -100,6 +106,8 @@ class _EditCustomerViewState extends State<EditCustomerView> {
         _serviceIntervalMonths = customer.serviceIntervalMonths;
         _plantType = customer.plantType;
         _firstContactDate = customer.firstContactDate;
+        _selectedTechnicianId = customer.assignedTechnicianId;
+        _selectedTechnicianName = customer.assignedTechnicianName;
 
         _addressController.text = customer.fullAddress;
         _cityController.text = customer.city;
@@ -175,6 +183,9 @@ class _EditCustomerViewState extends State<EditCustomerView> {
       updatedAt: DateTime.now(),
       products: products,
       serviceIntervalMonths: _serviceIntervalMonths,
+      assignedTechnicianId: _selectedTechnicianId,
+      assignedTechnicianName: _selectedTechnicianName,
+      clearAssignedTechnician: _selectedTechnicianId == null,
     );
 
     final success = await provider.updateCustomer(updated);
@@ -214,6 +225,8 @@ class _EditCustomerViewState extends State<EditCustomerView> {
         ),
       );
     }
+
+    final technicians = context.watch<TechnicianProvider>().activeTechnicians;
 
     return MainLayout(
       title: 'Edit Customer: ${_originalCustomer?.name ?? ''}',
@@ -419,6 +432,67 @@ class _EditCustomerViewState extends State<EditCustomerView> {
                             ),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Assigned Technician Row
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String?>(
+                              key: ValueKey(_selectedTechnicianId),
+                              initialValue: (technicians.any((t) => t.id == _selectedTechnicianId)) ? _selectedTechnicianId : null,
+                              decoration: const InputDecoration(
+                                labelText: 'Assigned Service Technician (Optional)',
+                                prefixIcon: Icon(Icons.engineering_outlined, size: 18),
+                              ),
+                              hint: const Text('Select a technician...'),
+                              isExpanded: true,
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('Unassigned / Assign Later', style: TextStyle(color: AppColors.textSecondary)),
+                                ),
+                                ...technicians.map((t) => DropdownMenuItem<String?>(
+                                  value: t.id,
+                                  child: Text(
+                                    '${t.name} (${t.role})',
+                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                )),
+                              ],
+                              onChanged: (val) {
+                                setState(() {
+                                  _selectedTechnicianId = val;
+                                  _selectedTechnicianName = technicians.where((t) => t.id == val).firstOrNull?.name;
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          SizedBox(
+                            height: 48,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: AppColors.primary),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                              ),
+                              onPressed: () async {
+                                final newTech = await AddEditTechnicianDialog.show(context);
+                                if (newTech != null && mounted) {
+                                  setState(() {
+                                    _selectedTechnicianId = newTech.id;
+                                    _selectedTechnicianName = newTech.name;
+                                  });
+                                }
+                              },
+                              icon: const Icon(Icons.person_add_rounded, size: 18, color: AppColors.primary),
+                              label: const Text('Add Technician', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

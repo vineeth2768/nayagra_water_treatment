@@ -135,20 +135,20 @@ class CompletedServicesView extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: MediaQuery.of(context).size.width > 1200
-                ? MediaQuery.of(context).size.width - 320
-                : 1100,
-          ),
-          child: DataTable(
-            headingRowHeight: 46,
-            dataRowMinHeight: 56,
-            dataRowMaxHeight: 74,
-            horizontalMargin: 20,
-            columnSpacing: 22,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+              ),
+              child: DataTable(
+                headingRowHeight: 46,
+                dataRowMinHeight: 56,
+                dataRowMaxHeight: 74,
+                horizontalMargin: 16,
+                columnSpacing: 16,
             columns: const [
               DataColumn(label: Text('CUSTOMER')),
               DataColumn(label: Text('SITE')),
@@ -261,8 +261,10 @@ class CompletedServicesView extends StatelessWidget {
             }).toList(),
           ),
         ),
-      ),
-    );
+      );
+    },
+  ),
+);
   }
 
   void _showServiceReportDialog(BuildContext context, ServiceModel service) {

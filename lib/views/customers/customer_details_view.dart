@@ -289,6 +289,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                                     ? 'Every 12 Months (Annual)'
                                     : 'Every 6 Months (Standard Water Plant Cycle)',
                           },
+                          {'label': 'Assigned Technician', 'value': customer.assignedTechnicianName ?? 'Unassigned'},
                           {'label': 'Total Cycles Completed', 'value': '${customer.totalServicesCompleted} Completed'},
                         ],
                       ),

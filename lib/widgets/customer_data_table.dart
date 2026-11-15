@@ -36,27 +36,27 @@ class CustomerDataTable extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Table container with horizontal scroll
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: MediaQuery.of(context).size.width > 1200
-                    ? MediaQuery.of(context).size.width - 320
-                    : 1100,
-              ),
-              child: DataTable(
-                headingRowHeight: 46,
-                dataRowMinHeight: 56,
-                dataRowMaxHeight: 64,
-                horizontalMargin: 20,
-                columnSpacing: 24,
-                headingTextStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                  letterSpacing: 0.5,
-                ),
+          // Table container: Fills 100% of available width in one view, with horizontal scroll fallback on small screens
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: constraints.maxWidth,
+                  ),
+                  child: DataTable(
+                    headingRowHeight: 46,
+                    dataRowMinHeight: 52,
+                    dataRowMaxHeight: 64,
+                    horizontalMargin: 16,
+                    columnSpacing: 16,
+                    headingTextStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0.5,
+                    ),
                 columns: const [
                   DataColumn(label: Text('CUSTOMER NAME')),
                   DataColumn(label: Text('CONTACT NUMBER')),
@@ -116,33 +116,48 @@ class CustomerDataTable extends StatelessWidget {
                       ),
                       // Site
                       DataCell(
-                        Text(
-                          c.siteName.isNotEmpty ? c.siteName : '-',
-                          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 140),
+                          child: Text(
+                            c.siteName.isNotEmpty ? c.siteName : '-',
+                            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                       // City
                       DataCell(
-                        Text(
-                          c.city.isNotEmpty ? c.city : '-',
-                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 100),
+                          child: Text(
+                            c.city.isNotEmpty ? c.city : '-',
+                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                       // Plant Type
                       DataCell(
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Text(
-                            c.plantType,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 170),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Text(
+                              c.plantType,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
@@ -196,16 +211,25 @@ class CustomerDataTable extends StatelessWidget {
                           children: [
                             IconButton(
                               tooltip: 'View Profile & History',
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                               icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.secondary),
                               onPressed: () => onView?.call(c),
                             ),
                             IconButton(
                               tooltip: 'Edit Customer',
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                               icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
                               onPressed: () => onEdit?.call(c),
                             ),
                             IconButton(
                               tooltip: 'Delete Customer',
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                               icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
                               onPressed: () => onDelete?.call(c),
                             ),
@@ -217,7 +241,9 @@ class CustomerDataTable extends StatelessWidget {
                 }).toList(),
               ),
             ),
-          ),
+          );
+        },
+      ),
 
           // Pagination Bar
           Container(
