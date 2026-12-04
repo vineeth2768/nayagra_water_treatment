@@ -24,13 +24,39 @@ class ServiceProvider extends ChangeNotifier {
   String _completedSearchQuery = '';
   DateTimeRange? _completedDateRange;
 
-  ServiceProvider({required ServiceController controller})
-      : _controller = controller {
-    _initStream();
+  bool _isAuthenticated = false;
+
+  ServiceProvider({
+    required ServiceController controller,
+    bool autoInit = true,
+  }) : _controller = controller {
+    if (autoInit) {
+      _isAuthenticated = true;
+      _initStream();
+    }
+  }
+
+  void updateAuthState(bool isAuthenticated) {
+    if (_isAuthenticated == isAuthenticated && (!isAuthenticated || _subscription != null)) {
+      return;
+    }
+    _isAuthenticated = isAuthenticated;
+    _subscription?.cancel();
+    _subscription = null;
+
+    if (isAuthenticated) {
+      _initStream();
+    } else {
+      _allServices = [];
+      _isLoading = false;
+      _errorMessage = null;
+      notifyListeners();
+    }
   }
 
   void _initStream() {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     _subscription = _controller.getServicesStream().listen(

@@ -45,12 +45,13 @@ class _ServiceHistoryViewState extends State<ServiceHistoryView> {
     }).toList();
 
     filtered.sort((a, b) => b.serviceDate.compareTo(a.serviceDate));
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return MainLayout(
       title: AppStrings.serviceHistory,
       subtitle: 'Complete chronological maintenance ledger for all registered water treatment facilities',
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -120,11 +121,12 @@ class _ServiceHistoryViewState extends State<ServiceHistoryView> {
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    final double tableMinWidth = constraints.maxWidth > 900 ? constraints.maxWidth : 900;
                     return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          minWidth: constraints.maxWidth,
+                          minWidth: tableMinWidth,
                         ),
                         child: DataTable(
                           headingRowHeight: 46,

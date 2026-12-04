@@ -69,6 +69,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
     final services = serviceProvider.getCustomerServiceHistory(customer.id);
     final isOverdue = customer.nextServiceDate != null && DateFormatter.isOverdue(customer.nextServiceDate!);
     final isDueSoon = customer.nextServiceDate != null && DateFormatter.isDueSoon(customer.nextServiceDate!);
+    final bool isMobile = MediaQuery.of(context).size.width < 700;
 
     return MainLayout(
       title: customer.name,
@@ -76,10 +77,13 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
       headerActions: [
         OutlinedButton.icon(
           onPressed: () => context.go(RouteNames.customers),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12, vertical: isMobile ? 6 : 10),
+          ),
           icon: const Icon(Icons.arrow_back_rounded, size: 16),
-          label: const Text('Customers'),
+          label: Text(isMobile ? 'Back' : 'Customers', style: TextStyle(fontSize: isMobile ? 12 : 13)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: isMobile ? 4 : 8),
         ElevatedButton.icon(
           onPressed: () async {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -97,119 +101,230 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFC53030),
             foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 14, vertical: isMobile ? 6 : 10),
           ),
           icon: const Icon(Icons.picture_as_pdf_rounded, size: 16),
-          label: const Text('Download PDF'),
+          label: Text(isMobile ? 'PDF' : 'Download PDF', style: TextStyle(fontSize: isMobile ? 12 : 13)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: isMobile ? 4 : 8),
         ElevatedButton.icon(
           onPressed: () => context.go('/customers/${customer.id}/edit'),
+          style: ElevatedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 14, vertical: isMobile ? 6 : 10),
+          ),
           icon: const Icon(Icons.edit_outlined, size: 16),
-          label: const Text('Edit Customer'),
+          label: Text(isMobile ? 'Edit' : 'Edit Customer', style: TextStyle(fontSize: isMobile ? 12 : 13)),
         ),
       ],
       child: Column(
         children: [
-          // Header summary banner
+          // Header summary banner (Responsive)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 24, vertical: isMobile ? 12 : 16),
             color: AppColors.surface,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: AppColors.secondaryLight,
-                  child: Text(
-                    customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.secondary),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
+            child: isMobile
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Flexible(
+                          CircleAvatar(
+                            radius: 22,
+                            backgroundColor: AppColors.secondaryLight,
                             child: Text(
-                              customer.name,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                              overflow: TextOverflow.ellipsis,
+                              customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C',
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.secondary),
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          ServiceStatusBadge(
-                            status: isOverdue
-                                ? AppConstants.statusOverdue
-                                : (customer.totalServicesCompleted > 0 && customer.nextServiceDate == null
-                                    ? AppConstants.statusCompleted
-                                    : AppConstants.statusUpcoming),
-                            isDueSoon: isDueSoon,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        customer.name,
+                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    ServiceStatusBadge(
+                                      status: isOverdue
+                                          ? AppConstants.statusOverdue
+                                          : (customer.totalServicesCompleted > 0 && customer.nextServiceDate == null
+                                              ? AppConstants.statusCompleted
+                                              : AppConstants.statusUpcoming),
+                                      isDueSoon: isDueSoon,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${customer.phoneNumber} • ${customer.city}',
+                                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Phone: ${customer.phoneNumber}   •   Site: ${customer.siteName}   •   Location: ${customer.city}, ${customer.state}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-                // Next Service Pill
-                if (customer.nextServiceDate != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isOverdue
-                          ? AppColors.dangerLight
-                          : (isDueSoon ? AppColors.warningLight : AppColors.successLight),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isOverdue
-                            ? AppColors.danger.withValues(alpha: 0.3)
-                            : (isDueSoon
-                                ? AppColors.warning.withValues(alpha: 0.3)
-                                : AppColors.success.withValues(alpha: 0.3)),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'NEXT SERVICE DUE',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
+                      if (customer.nextServiceDate != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
                             color: isOverdue
-                                ? AppColors.danger
-                                : (isDueSoon ? AppColors.warning : AppColors.success),
+                                ? AppColors.dangerLight
+                                : (isDueSoon ? AppColors.warningLight : AppColors.successLight),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isOverdue
+                                  ? AppColors.danger.withValues(alpha: 0.3)
+                                  : (isDueSoon
+                                      ? AppColors.warning.withValues(alpha: 0.3)
+                                      : AppColors.success.withValues(alpha: 0.3)),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          DateFormatter.formatDate(customer.nextServiceDate),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: isOverdue ? AppColors.danger : AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          DateFormatter.formatRemainingDays(customer.nextServiceDate!),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: isOverdue ? AppColors.danger : AppColors.textSecondary,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'NEXT SERVICE DUE:',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: isOverdue
+                                      ? AppColors.danger
+                                      : (isDueSoon ? AppColors.warning : AppColors.success),
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    DateFormatter.formatDate(customer.nextServiceDate),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: isOverdue ? AppColors.danger : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '(${DateFormatter.formatRemainingDays(customer.nextServiceDate!)})',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: isOverdue ? AppColors.danger : AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 28,
+                        backgroundColor: AppColors.secondaryLight,
+                        child: Text(
+                          customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C',
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    customer.name,
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                ServiceStatusBadge(
+                                  status: isOverdue
+                                      ? AppConstants.statusOverdue
+                                      : (customer.totalServicesCompleted > 0 && customer.nextServiceDate == null
+                                          ? AppConstants.statusCompleted
+                                          : AppConstants.statusUpcoming),
+                                  isDueSoon: isDueSoon,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Phone: ${customer.phoneNumber}   •   Site: ${customer.siteName}   •   Location: ${customer.city}, ${customer.state}',
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Next Service Pill
+                      if (customer.nextServiceDate != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isOverdue
+                                ? AppColors.dangerLight
+                                : (isDueSoon ? AppColors.warningLight : AppColors.successLight),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isOverdue
+                                  ? AppColors.danger.withValues(alpha: 0.3)
+                                  : (isDueSoon
+                                      ? AppColors.warning.withValues(alpha: 0.3)
+                                      : AppColors.success.withValues(alpha: 0.3)),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'NEXT SERVICE DUE',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  color: isOverdue
+                                      ? AppColors.danger
+                                      : (isDueSoon ? AppColors.warning : AppColors.success),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                DateFormatter.formatDate(customer.nextServiceDate),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: isOverdue ? AppColors.danger : AppColors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                DateFormatter.formatRemainingDays(customer.nextServiceDate!),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: isOverdue ? AppColors.danger : AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
           ),
 
           // Tabs Bar
@@ -217,6 +332,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
             color: AppColors.surface,
             child: TabBar(
               controller: _tabController,
+              isScrollable: isMobile,
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textSecondary,
               indicatorColor: AppColors.secondary,

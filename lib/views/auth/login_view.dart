@@ -51,6 +51,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final bool isMobile = MediaQuery.of(context).size.width < 500;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0C243B),
@@ -95,11 +96,11 @@ class _LoginViewState extends State<LoginView> {
           // Main Center Login Card
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: isMobile ? 20 : 40),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Container(
-                  padding: const EdgeInsets.all(36),
+                  padding: EdgeInsets.all(isMobile ? 22 : 36),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),

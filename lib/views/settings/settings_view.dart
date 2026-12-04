@@ -18,11 +18,13 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
+
     return MainLayout(
       title: AppStrings.settings,
       subtitle: 'System configuration, Firebase connection status, and service calculation parameters',
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
@@ -66,57 +68,103 @@ class _SettingsViewState extends State<SettingsView> {
                       style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Default Service Interval', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                              const SizedBox(height: 4),
-                              const Text('Calculates next service date after completion', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                              const SizedBox(height: 8),
-                              DropdownButtonFormField<int>(
-                                initialValue: _serviceInterval,
-                                decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
-                                items: const [
-                                  DropdownMenuItem(value: 3, child: Text('Every 3 Months (Quarterly)')),
-                                  DropdownMenuItem(value: 6, child: Text('Every 6 Months (Standard Water Plant Cycle)')),
-                                  DropdownMenuItem(value: 12, child: Text('Every 12 Months (Annual)')),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _serviceInterval = val);
-                                },
-                              ),
+                    if (isMobile) ...[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Default Service Interval', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          const SizedBox(height: 4),
+                          const Text('Calculates next service date after completion', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<int>(
+                            initialValue: _serviceInterval,
+                            decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+                            items: const [
+                              DropdownMenuItem(value: 3, child: Text('Every 3 Months (Quarterly)')),
+                              DropdownMenuItem(value: 6, child: Text('Every 6 Months (Standard Water Plant Cycle)')),
+                              DropdownMenuItem(value: 12, child: Text('Every 12 Months (Annual)')),
                             ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _serviceInterval = val);
+                            },
                           ),
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Due Soon Warning Threshold', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                              const SizedBox(height: 4),
-                              const Text('Triggers yellow warning badge before due date', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                              const SizedBox(height: 8),
-                              DropdownButtonFormField<int>(
-                                initialValue: _dueSoonDays,
-                                decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
-                                items: const [
-                                  DropdownMenuItem(value: 15, child: Text('15 Days Before')),
-                                  DropdownMenuItem(value: 30, child: Text('30 Days Before (Standard)')),
-                                  DropdownMenuItem(value: 45, child: Text('45 Days Before')),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _dueSoonDays = val);
-                                },
-                              ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Due Soon Warning Threshold', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          const SizedBox(height: 4),
+                          const Text('Triggers yellow warning badge before due date', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<int>(
+                            initialValue: _dueSoonDays,
+                            decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+                            items: const [
+                              DropdownMenuItem(value: 15, child: Text('15 Days Before')),
+                              DropdownMenuItem(value: 30, child: Text('30 Days Before (Standard)')),
+                              DropdownMenuItem(value: 45, child: Text('45 Days Before')),
                             ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _dueSoonDays = val);
+                            },
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Default Service Interval', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                const SizedBox(height: 4),
+                                const Text('Calculates next service date after completion', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                                const SizedBox(height: 8),
+                                DropdownButtonFormField<int>(
+                                  initialValue: _serviceInterval,
+                                  decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+                                  items: const [
+                                    DropdownMenuItem(value: 3, child: Text('Every 3 Months (Quarterly)')),
+                                    DropdownMenuItem(value: 6, child: Text('Every 6 Months (Standard Water Plant Cycle)')),
+                                    DropdownMenuItem(value: 12, child: Text('Every 12 Months (Annual)')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _serviceInterval = val);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Due Soon Warning Threshold', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                const SizedBox(height: 4),
+                                const Text('Triggers yellow warning badge before due date', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                                const SizedBox(height: 8),
+                                DropdownButtonFormField<int>(
+                                  initialValue: _dueSoonDays,
+                                  decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+                                  items: const [
+                                    DropdownMenuItem(value: 15, child: Text('15 Days Before')),
+                                    DropdownMenuItem(value: 30, child: Text('30 Days Before (Standard)')),
+                                    DropdownMenuItem(value: 45, child: Text('45 Days Before')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _dueSoonDays = val);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -180,20 +228,38 @@ class _SettingsViewState extends State<SettingsView> {
   }
 
   Widget _buildRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 200,
-            child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 450;
+        if (isNarrow) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(height: 2),
+                Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 200,
+                child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              ),
+              Expanded(
+                child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              ),
+            ],
           ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

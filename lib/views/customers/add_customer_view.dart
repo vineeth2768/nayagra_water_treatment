@@ -176,6 +176,7 @@ class _AddCustomerViewState extends State<AddCustomerView> {
   Widget build(BuildContext context) {
     final firstServiceDate = DateFormatter.addMonths(_installationDate, _serviceIntervalMonths);
     final technicians = context.watch<TechnicianProvider>().activeTechnicians;
+    final bool isMobile = MediaQuery.of(context).size.width < 650;
 
     return MainLayout(
       title: AppStrings.addCustomer,
@@ -187,7 +188,7 @@ class _AddCustomerViewState extends State<AddCustomerView> {
         ),
       ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
@@ -238,91 +239,158 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                     title: '1. Personal Information',
                     icon: Icons.person_outline_rounded,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: CustomTextField(
-                              controller: _nameController,
-                              label: 'Customer / Organization Name',
-                              hint: 'e.g., Apex Solvents Pvt. Ltd. / Rajesh Kumar',
-                              isRequired: true,
-                              validator: (val) => Validators.required(val, 'Customer name is required'),
+                      if (isMobile) ...[
+                        CustomTextField(
+                          controller: _nameController,
+                          label: 'Customer / Organization Name',
+                          hint: 'e.g., Apex Solvents Pvt. Ltd. / Rajesh Kumar',
+                          isRequired: true,
+                          validator: (val) => Validators.required(val, 'Customer name is required'),
+                        ),
+                        const SizedBox(height: 16),
+                        CustomDropdown<String>(
+                          label: 'Gender',
+                          value: _gender,
+                          items: AppConstants.genderOptions
+                              .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                              .toList(),
+                          onChanged: (val) => setState(() => _gender = val),
+                          hint: 'Select Gender',
+                        ),
+                        const SizedBox(height: 16),
+                        CustomTextField(
+                          controller: _phoneController,
+                          label: 'Primary Contact Number',
+                          hint: 'e.g., +971 50 123 4567 or 9876543210',
+                          isRequired: true,
+                          keyboardType: TextInputType.phone,
+                          prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                          validator: Validators.phone,
+                        ),
+                        const SizedBox(height: 16),
+                        CustomTextField(
+                          controller: _altPhoneController,
+                          label: 'Secondary Contact Number (Optional)',
+                          hint: 'Alternate mobile or UAE/landline',
+                          keyboardType: TextInputType.phone,
+                          prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                          validator: (val) => Validators.phone(val, false),
+                        ),
+                        const SizedBox(height: 16),
+                        InkWell(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _dob ?? now,
+                              firstDate: DateTime(1940),
+                              lastDate: now,
+                            );
+                            if (picked != null) {
+                              setState(() => _dob = picked);
+                            }
+                          },
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Date of Birth (Optional)',
+                              suffixIcon: Icon(Icons.cake_outlined, size: 18),
+                            ),
+                            child: Text(
+                              _dob != null ? DateFormatter.formatDate(_dob) : 'Select Date',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: _dob != null ? AppColors.textPrimary : AppColors.textMuted,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            flex: 2,
-                            child: CustomDropdown<String>(
-                              label: 'Gender',
-                              value: _gender,
-                              items: AppConstants.genderOptions
-                                  .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                                  .toList(),
-                              onChanged: (val) => setState(() => _gender = val),
-                              hint: 'Select Gender',
+                        ),
+                      ] else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: CustomTextField(
+                                controller: _nameController,
+                                label: 'Customer / Organization Name',
+                                hint: 'e.g., Apex Solvents Pvt. Ltd. / Rajesh Kumar',
+                                isRequired: true,
+                                validator: (val) => Validators.required(val, 'Customer name is required'),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomTextField(
-                              controller: _phoneController,
-                              label: 'Primary Contact Number',
-                              hint: 'e.g., +971 50 123 4567 or 9876543210',
-                              isRequired: true,
-                              keyboardType: TextInputType.phone,
-                              prefixIcon: const Icon(Icons.phone_outlined, size: 18),
-                              validator: Validators.phone,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              flex: 2,
+                              child: CustomDropdown<String>(
+                                label: 'Gender',
+                                value: _gender,
+                                items: AppConstants.genderOptions
+                                    .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                                    .toList(),
+                                onChanged: (val) => setState(() => _gender = val),
+                                hint: 'Select Gender',
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: CustomTextField(
-                              controller: _altPhoneController,
-                              label: 'Secondary Contact Number (Optional)',
-                              hint: 'Alternate mobile or UAE/landline',
-                              keyboardType: TextInputType.phone,
-                              prefixIcon: const Icon(Icons.phone_outlined, size: 18),
-                              validator: (val) => Validators.phone(val, false),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CustomTextField(
+                                controller: _phoneController,
+                                label: 'Primary Contact Number',
+                                hint: 'e.g., +971 50 123 4567 or 9876543210',
+                                isRequired: true,
+                                keyboardType: TextInputType.phone,
+                                prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                                validator: Validators.phone,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: InkWell(
-                              onTap: () async {
-                                final now = DateTime.now();
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: _dob ?? now,
-                                  firstDate: DateTime(1940),
-                                  lastDate: now,
-                                );
-                                if (picked != null) {
-                                  setState(() => _dob = picked);
-                                }
-                              },
-                              child: InputDecorator(
-                                decoration: const InputDecoration(
-                                  labelText: 'Date of Birth (Optional)',
-                                  suffixIcon: Icon(Icons.cake_outlined, size: 18),
-                                ),
-                                child: Text(
-                                  _dob != null ? DateFormatter.formatDate(_dob) : 'Select Date',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: _dob != null ? AppColors.textPrimary : AppColors.textMuted,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: CustomTextField(
+                                controller: _altPhoneController,
+                                label: 'Secondary Contact Number (Optional)',
+                                hint: 'Alternate mobile or UAE/landline',
+                                keyboardType: TextInputType.phone,
+                                prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                                validator: (val) => Validators.phone(val, false),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () async {
+                                  final now = DateTime.now();
+                                  final picked = await showDatePicker(
+                                    context: context,
+                                    initialDate: _dob ?? now,
+                                    firstDate: DateTime(1940),
+                                    lastDate: now,
+                                  );
+                                  if (picked != null) {
+                                    setState(() => _dob = picked);
+                                  }
+                                },
+                                child: InputDecorator(
+                                  decoration: const InputDecoration(
+                                    labelText: 'Date of Birth (Optional)',
+                                    suffixIcon: Icon(Icons.cake_outlined, size: 18),
+                                  ),
+                                  child: Text(
+                                    _dob != null ? DateFormatter.formatDate(_dob) : 'Select Date',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: _dob != null ? AppColors.textPrimary : AppColors.textMuted,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -339,65 +407,119 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                         prefixIcon: const Icon(Icons.factory_outlined, size: 18),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () async {
-                                final now = DateTime.now();
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: _installationDate,
-                                  firstDate: DateTime(1980),
-                                  lastDate: now.add(const Duration(days: 365)),
-                                );
-                                if (picked != null) {
-                                  setState(() => _installationDate = picked);
-                                }
-                              },
-                              child: InputDecorator(
+                      if (isMobile) ...[
+                        InkWell(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _installationDate,
+                              firstDate: DateTime(1980),
+                              lastDate: now.add(const Duration(days: 365)),
+                            );
+                            if (picked != null) {
+                              setState(() => _installationDate = picked);
+                            }
+                          },
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Installation Date *',
+                              suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                            ),
+                            child: Text(
+                              DateFormatter.formatDate(_installationDate),
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<int>(
+                          initialValue: _serviceIntervalMonths,
+                          decoration: const InputDecoration(
+                            labelText: 'Service Period / Frequency *',
+                            prefixIcon: Icon(Icons.av_timer_rounded, size: 18),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 3,
+                              child: Text('Every 3 Months (Quarterly)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 6,
+                              child: Text('Every 6 Months (Standard Water Plant Cycle)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 12,
+                              child: Text('Every 12 Months (Annual)'),
+                            ),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _serviceIntervalMonths = val);
+                            }
+                          },
+                        ),
+                      ] else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: () async {
+                                  final now = DateTime.now();
+                                  final picked = await showDatePicker(
+                                    context: context,
+                                    initialDate: _installationDate,
+                                    firstDate: DateTime(1980),
+                                    lastDate: now.add(const Duration(days: 365)),
+                                  );
+                                  if (picked != null) {
+                                    setState(() => _installationDate = picked);
+                                  }
+                                },
+                                child: InputDecorator(
+                                  decoration: const InputDecoration(
+                                    labelText: 'Installation Date *',
+                                    suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                                  ),
+                                  child: Text(
+                                    DateFormatter.formatDate(_installationDate),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: DropdownButtonFormField<int>(
+                                initialValue: _serviceIntervalMonths,
                                 decoration: const InputDecoration(
-                                  labelText: 'Installation Date *',
-                                  suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                                  labelText: 'Service Period / Frequency *',
+                                  prefixIcon: Icon(Icons.av_timer_rounded, size: 18),
                                 ),
-                                child: Text(
-                                  DateFormatter.formatDate(_installationDate),
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                                ),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: 3,
+                                    child: Text('Every 3 Months (Quarterly)'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 6,
+                                    child: Text('Every 6 Months (Standard Water Plant Cycle)'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 12,
+                                    child: Text('Every 12 Months (Annual)'),
+                                  ),
+                                ],
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(() => _serviceIntervalMonths = val);
+                                  }
+                                },
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              initialValue: _serviceIntervalMonths,
-                              decoration: const InputDecoration(
-                                labelText: 'Service Period / Frequency *',
-                                prefixIcon: Icon(Icons.av_timer_rounded, size: 18),
-                              ),
-                              items: const [
-                                DropdownMenuItem(
-                                  value: 3,
-                                  child: Text('Every 3 Months (Quarterly)'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 6,
-                                  child: Text('Every 6 Months (Standard Water Plant Cycle)'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 12,
-                                  child: Text('Every 12 Months (Annual)'),
-                                ),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _serviceIntervalMonths = val);
-                                }
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       InkWell(
                         onTap: () async {
@@ -427,66 +549,121 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      // Assigned Technician Row
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String?>(
-                              key: ValueKey(_selectedTechnicianId),
-                              initialValue: (technicians.any((t) => t.id == _selectedTechnicianId)) ? _selectedTechnicianId : null,
-                              decoration: const InputDecoration(
-                                labelText: 'Assigned Service Technician (Optional)',
-                                prefixIcon: Icon(Icons.engineering_outlined, size: 18),
+                      // Assigned Technician Row (Responsive)
+                      if (isMobile) ...[
+                        DropdownButtonFormField<String?>(
+                          key: ValueKey(_selectedTechnicianId),
+                          initialValue: (technicians.any((t) => t.id == _selectedTechnicianId)) ? _selectedTechnicianId : null,
+                          decoration: const InputDecoration(
+                            labelText: 'Assigned Service Technician (Optional)',
+                            prefixIcon: Icon(Icons.engineering_outlined, size: 18),
+                          ),
+                          hint: const Text('Select a technician...'),
+                          isExpanded: true,
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text('Unassigned / Assign Later', style: TextStyle(color: AppColors.textSecondary)),
+                            ),
+                            ...technicians.map((t) => DropdownMenuItem<String?>(
+                              value: t.id,
+                              child: Text(
+                                '${t.name} (${t.role})',
+                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              hint: const Text('Select a technician...'),
-                              isExpanded: true,
-                              items: [
-                                const DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text('Unassigned / Assign Later', style: TextStyle(color: AppColors.textSecondary)),
-                                ),
-                                ...technicians.map((t) => DropdownMenuItem<String?>(
-                                  value: t.id,
-                                  child: Text(
-                                    '${t.name} (${t.role})',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                )),
-                              ],
-                              onChanged: (val) {
+                            )),
+                          ],
+                          onChanged: (val) {
+                            setState(() {
+                              _selectedTechnicianId = val;
+                              _selectedTechnicianName = technicians.where((t) => t.id == val).firstOrNull?.name;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.primary),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            ),
+                            onPressed: () async {
+                              final newTech = await AddEditTechnicianDialog.show(context);
+                              if (newTech != null && mounted) {
                                 setState(() {
-                                  _selectedTechnicianId = val;
-                                  _selectedTechnicianName = technicians.where((t) => t.id == val).firstOrNull?.name;
+                                  _selectedTechnicianId = newTech.id;
+                                  _selectedTechnicianName = newTech.name;
                                 });
-                              },
-                            ),
+                              }
+                            },
+                            icon: const Icon(Icons.person_add_rounded, size: 18, color: AppColors.primary),
+                            label: const Text('Add New Technician', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
                           ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            height: 48,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: AppColors.primary),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                              ),
-                              onPressed: () async {
-                                final newTech = await AddEditTechnicianDialog.show(context);
-                                if (newTech != null && mounted) {
+                        ),
+                      ] else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: DropdownButtonFormField<String?>(
+                                key: ValueKey(_selectedTechnicianId),
+                                initialValue: (technicians.any((t) => t.id == _selectedTechnicianId)) ? _selectedTechnicianId : null,
+                                decoration: const InputDecoration(
+                                  labelText: 'Assigned Service Technician (Optional)',
+                                  prefixIcon: Icon(Icons.engineering_outlined, size: 18),
+                                ),
+                                hint: const Text('Select a technician...'),
+                                isExpanded: true,
+                                items: [
+                                  const DropdownMenuItem<String?>(
+                                    value: null,
+                                    child: Text('Unassigned / Assign Later', style: TextStyle(color: AppColors.textSecondary)),
+                                  ),
+                                  ...technicians.map((t) => DropdownMenuItem<String?>(
+                                    value: t.id,
+                                    child: Text(
+                                      '${t.name} (${t.role})',
+                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  )),
+                                ],
+                                onChanged: (val) {
                                   setState(() {
-                                    _selectedTechnicianId = newTech.id;
-                                    _selectedTechnicianName = newTech.name;
+                                    _selectedTechnicianId = val;
+                                    _selectedTechnicianName = technicians.where((t) => t.id == val).firstOrNull?.name;
                                   });
-                                }
-                              },
-                              icon: const Icon(Icons.person_add_rounded, size: 18, color: AppColors.primary),
-                              label: const Text('Add Technician', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                                },
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                            const SizedBox(width: 12),
+                            SizedBox(
+                              height: 48,
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: AppColors.primary),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                ),
+                                onPressed: () async {
+                                  final newTech = await AddEditTechnicianDialog.show(context);
+                                  if (newTech != null && mounted) {
+                                    setState(() {
+                                      _selectedTechnicianId = newTech.id;
+                                      _selectedTechnicianName = newTech.name;
+                                    });
+                                  }
+                                },
+                                icon: const Icon(Icons.person_add_rounded, size: 18, color: AppColors.primary),
+                                label: const Text('Add Technician', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -550,30 +727,46 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 2,
-                                      child: CustomTextField(
-                                        controller: item.nameController,
-                                        label: 'Product / Equipment Name',
-                                        hint: 'e.g., 1054 Carbon filter',
-                                        prefixIcon: const Icon(Icons.water_rounded, size: 18),
+                                if (isMobile) ...[
+                                  CustomTextField(
+                                    controller: item.nameController,
+                                    label: 'Product / Equipment Name',
+                                    hint: 'e.g., 1054 Carbon filter',
+                                    prefixIcon: const Icon(Icons.water_rounded, size: 18),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  CustomTextField(
+                                    controller: item.detailsController,
+                                    label: 'Product Details / Description',
+                                    hint: 'e.g., FRP 1054 vessel with activated carbon media',
+                                    prefixIcon: const Icon(Icons.description_outlined, size: 18),
+                                  ),
+                                ] else ...[
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: CustomTextField(
+                                          controller: item.nameController,
+                                          label: 'Product / Equipment Name',
+                                          hint: 'e.g., 1054 Carbon filter',
+                                          prefixIcon: const Icon(Icons.water_rounded, size: 18),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      flex: 3,
-                                      child: CustomTextField(
-                                        controller: item.detailsController,
-                                        label: 'Product Details / Description',
-                                        hint: 'e.g., FRP 1054 vessel with activated carbon media',
-                                        prefixIcon: const Icon(Icons.description_outlined, size: 18),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        flex: 3,
+                                        child: CustomTextField(
+                                          controller: item.detailsController,
+                                          label: 'Product Details / Description',
+                                          hint: 'e.g., FRP 1054 vessel with activated carbon media',
+                                          prefixIcon: const Icon(Icons.description_outlined, size: 18),
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
                           );
@@ -608,40 +801,67 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                         maxLines: 2,
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomTextField(
-                              controller: _cityController,
-                              label: 'City',
-                              hint: 'e.g., Vaikom / Kottayam / Kochi',
+                      if (isMobile) ...[
+                        CustomTextField(
+                          controller: _cityController,
+                          label: 'City',
+                          hint: 'e.g., Vaikom / Kottayam / Kochi',
+                        ),
+                        const SizedBox(height: 16),
+                        CustomDropdown<String>(
+                          label: 'State',
+                          value: _state,
+                          items: AppConstants.indianStates
+                              .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) setState(() => _state = val);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        CustomTextField(
+                          controller: _pinCodeController,
+                          label: 'PIN Code',
+                          hint: '6-digit PIN',
+                          keyboardType: TextInputType.number,
+                          validator: Validators.pinCode,
+                        ),
+                      ] else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CustomTextField(
+                                controller: _cityController,
+                                label: 'City',
+                                hint: 'e.g., Vaikom / Kottayam / Kochi',
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: CustomDropdown<String>(
-                              label: 'State',
-                              value: _state,
-                              items: AppConstants.indianStates
-                                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _state = val);
-                              },
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: CustomDropdown<String>(
+                                label: 'State',
+                                value: _state,
+                                items: AppConstants.indianStates
+                                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  if (val != null) setState(() => _state = val);
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: CustomTextField(
-                              controller: _pinCodeController,
-                              label: 'PIN Code',
-                              hint: '6-digit PIN',
-                              keyboardType: TextInputType.number,
-                              validator: Validators.pinCode,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: CustomTextField(
+                                controller: _pinCodeController,
+                                label: 'PIN Code',
+                                hint: '6-digit PIN',
+                                keyboardType: TextInputType.number,
+                                validator: Validators.pinCode,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -661,17 +881,15 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                   ),
                   const SizedBox(height: 32),
 
-                  // Submit Actions
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      OutlinedButton(
-                        onPressed: _isSaving ? null : () => context.go(RouteNames.customers),
-                        child: const Text('Cancel'),
-                      ),
-                      const SizedBox(width: 16),
-                      ElevatedButton.icon(
+                  // Submit Actions (Responsive)
+                  if (isMobile) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
                         onPressed: _isSaving ? null : _saveCustomer,
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
                         icon: _isSaving
                             ? const SizedBox(
                                 width: 18,
@@ -681,8 +899,41 @@ class _AddCustomerViewState extends State<AddCustomerView> {
                             : const Icon(Icons.check_rounded, size: 18),
                         label: Text(_isSaving ? 'Registering Customer...' : 'Save & Schedule 1st Service'),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _isSaving ? null : () => context.go(RouteNames.customers),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                  ] else ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        OutlinedButton(
+                          onPressed: _isSaving ? null : () => context.go(RouteNames.customers),
+                          child: const Text('Cancel'),
+                        ),
+                        const SizedBox(width: 16),
+                        ElevatedButton.icon(
+                          onPressed: _isSaving ? null : _saveCustomer,
+                          icon: _isSaving
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Icon(Icons.check_rounded, size: 18),
+                          label: Text(_isSaving ? 'Registering Customer...' : 'Save & Schedule 1st Service'),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 40),
                 ],
               ),

@@ -33,6 +33,7 @@ class _DashboardViewState extends State<DashboardView> {
   Widget build(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
     final stats = dashboardProvider.stats;
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return MainLayout(
       title: AppStrings.dashboard,
@@ -43,11 +44,17 @@ class _DashboardViewState extends State<DashboardView> {
           icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
           onPressed: () => dashboardProvider.loadStats(),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: isMobile ? 4 : 8),
         ElevatedButton.icon(
           onPressed: () => context.go(RouteNames.addCustomer),
           icon: const Icon(Icons.add, size: 16),
-          label: const Text('Add Customer'),
+          label: Text(isMobile ? 'Add' : 'Add Customer'),
+          style: isMobile
+              ? ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  textStyle: const TextStyle(fontSize: 12),
+                )
+              : null,
         ),
       ],
       child: dashboardProvider.isLoading || stats == null
@@ -55,19 +62,19 @@ class _DashboardViewState extends State<DashboardView> {
           : RefreshIndicator(
               onRefresh: () => dashboardProvider.loadStats(),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
+                padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Overdue Services Alert Banner (if overdue > 0)
                     if (stats.overdueServices > 0) ...[
                       _buildOverdueBanner(context, stats.overdueServices),
-                      const SizedBox(height: 24),
+                      SizedBox(height: isMobile ? 14 : 24),
                     ],
 
                     // Top 6 Summary Cards
                     _buildStatsGrid(context, stats),
-                    const SizedBox(height: 24),
+                    SizedBox(height: isMobile ? 16 : 24),
 
                     // Charts Row (Service Activity Bar Chart & Plant Types Breakdown)
                     LayoutBuilder(
@@ -126,52 +133,104 @@ class _DashboardViewState extends State<DashboardView> {
 
   Widget _buildOverdueBanner(BuildContext context, int count) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.dangerLight,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: AppColors.danger,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.priority_high_rounded, color: Colors.white, size: 16),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 550;
+          if (isNarrow) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Attention: $count Water Treatment Plant Service${count > 1 ? 's are' : ' is'} Overdue!',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.danger,
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
+                        color: AppColors.danger,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.priority_high_rounded, color: Colors.white, size: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Attention: $count Plant Service${count > 1 ? 's are' : ' is'} Overdue!',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Immediate filter inspection and chemical maintenance is recommended.',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => context.go(RouteNames.upcomingServices),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.danger),
+                    label: const Text(
+                      'View Overdue',
+                      style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Immediate filter inspection and chemical maintenance is recommended to prevent membrane scaling.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                ),
               ],
-            ),
-          ),
-          TextButton.icon(
-            onPressed: () => context.go(RouteNames.upcomingServices),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.danger),
-            label: const Text(
-              'View Overdue',
-              style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
+            );
+          }
+          return Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(
+                  color: AppColors.danger,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.priority_high_rounded, color: Colors.white, size: 16),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Attention: $count Water Treatment Plant Service${count > 1 ? 's are' : ' is'} Overdue!',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Immediate filter inspection and chemical maintenance is recommended to prevent membrane scaling.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => context.go(RouteNames.upcomingServices),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.danger),
+                label: const Text(
+                  'View Overdue',
+                  style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -236,7 +295,7 @@ class _DashboardViewState extends State<DashboardView> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 900) {
+        if (constraints.maxWidth >= 950) {
           return Row(
             children: [
               for (int i = 0; i < cards.length; i++) ...[
@@ -245,19 +304,27 @@ class _DashboardViewState extends State<DashboardView> {
               ],
             ],
           );
+        } else if (constraints.maxWidth >= 550) {
+          // Tablet: 3 columns
+          return GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.6,
+            children: cards,
+          );
         } else {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  for (int i = 0; i < cards.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    SizedBox(width: 175, child: cards[i]),
-                  ],
-                ],
-              ),
-            ),
+          // Mobile: 2 columns
+          return GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.25,
+            children: cards,
           );
         }
       },
@@ -269,7 +336,7 @@ class _DashboardViewState extends State<DashboardView> {
     final keys = activity.keys.toList();
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -278,8 +345,11 @@ class _DashboardViewState extends State<DashboardView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,6 +377,7 @@ class _DashboardViewState extends State<DashboardView> {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: const Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.bar_chart_rounded, size: 16, color: AppColors.secondary),
                     SizedBox(width: 6),
@@ -316,7 +387,7 @@ class _DashboardViewState extends State<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           SizedBox(
             height: 220,
             child: BarChart(

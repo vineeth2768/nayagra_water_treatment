@@ -65,6 +65,7 @@ class _TechniciansViewState extends State<TechniciansView> {
   Widget build(BuildContext context) {
     final provider = context.watch<TechnicianProvider>();
     final technicians = provider.filteredTechnicians;
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return MainLayout(
       title: 'Technicians',
@@ -72,12 +73,15 @@ class _TechniciansViewState extends State<TechniciansView> {
       headerActions: [
         ElevatedButton.icon(
           onPressed: () => _showAddEditDialog(),
+          style: ElevatedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 8 : 12),
+          ),
           icon: const Icon(Icons.person_add_rounded, size: 16),
-          label: const Text('Add Technician'),
+          label: Text(isMobile ? 'Add' : 'Add Technician', style: TextStyle(fontSize: isMobile ? 12 : 14)),
         ),
       ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -8,10 +8,30 @@ class DashboardProvider extends ChangeNotifier {
   DashboardStats? _stats;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _isAuthenticated = false;
 
-  DashboardProvider({required DashboardController controller})
-      : _controller = controller {
-    loadStats();
+  DashboardProvider({
+    required DashboardController controller,
+    bool autoInit = true,
+  }) : _controller = controller {
+    if (autoInit) {
+      _isAuthenticated = true;
+      loadStats();
+    }
+  }
+
+  void updateAuthState(bool isAuthenticated) {
+    if (_isAuthenticated == isAuthenticated) return;
+    _isAuthenticated = isAuthenticated;
+
+    if (isAuthenticated) {
+      loadStats();
+    } else {
+      _stats = null;
+      _isLoading = false;
+      _errorMessage = null;
+      notifyListeners();
+    }
   }
 
   DashboardStats? get stats => _stats;
@@ -19,6 +39,7 @@ class DashboardProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadStats({bool silent = false}) async {
+    if (!_isAuthenticated) return;
     if (!silent || _stats == null) {
       _isLoading = true;
       _errorMessage = null;

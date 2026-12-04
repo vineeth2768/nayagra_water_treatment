@@ -20,14 +20,21 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 900;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool isSmallScreen = screenWidth < 900;
     final currentRoute = GoRouterState.of(context).uri.toString();
+    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
+      key: scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: isSmallScreen
           ? Drawer(
-              child: AppSidebar(currentRoute: currentRoute),
+              width: 270,
+              backgroundColor: AppColors.sidebarBg,
+              child: SafeArea(
+                child: AppSidebar(currentRoute: currentRoute),
+              ),
             )
           : null,
       body: Row(
@@ -41,9 +48,7 @@ class MainLayout extends StatelessWidget {
                   subtitle: subtitle,
                   actions: headerActions,
                   onMenuPressed: isSmallScreen
-                      ? () {
-                          Scaffold.of(context).openDrawer();
-                        }
+                      ? () => scaffoldKey.currentState?.openDrawer()
                       : null,
                 ),
                 Expanded(

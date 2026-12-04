@@ -17,6 +17,7 @@ class CompletedServicesView extends StatelessWidget {
   Widget build(BuildContext context) {
     final serviceProvider = context.watch<ServiceProvider>();
     final services = serviceProvider.completedServices;
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return MainLayout(
       title: AppStrings.completedServices,
@@ -24,12 +25,15 @@ class CompletedServicesView extends StatelessWidget {
       headerActions: [
         OutlinedButton.icon(
           onPressed: () => serviceProvider.exportCompletedToCsv(),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 8 : 12),
+          ),
           icon: const Icon(Icons.file_download_outlined, size: 16),
-          label: const Text('Export CSV'),
+          label: Text(isMobile ? 'CSV' : 'Export CSV', style: TextStyle(fontSize: isMobile ? 12 : 14)),
         ),
       ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -137,11 +141,12 @@ class CompletedServicesView extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final double tableMinWidth = constraints.maxWidth > 950 ? constraints.maxWidth : 950;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minWidth: constraints.maxWidth,
+                minWidth: tableMinWidth,
               ),
               child: DataTable(
                 headingRowHeight: 46,

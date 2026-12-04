@@ -12,13 +12,39 @@ class TechnicianProvider extends ChangeNotifier {
   String? _errorMessage;
   String _searchQuery = '';
 
-  TechnicianProvider({required TechnicianController controller})
-      : _controller = controller {
-    _initStream();
+  bool _isAuthenticated = false;
+
+  TechnicianProvider({
+    required TechnicianController controller,
+    bool autoInit = true,
+  }) : _controller = controller {
+    if (autoInit) {
+      _isAuthenticated = true;
+      _initStream();
+    }
+  }
+
+  void updateAuthState(bool isAuthenticated) {
+    if (_isAuthenticated == isAuthenticated && (!isAuthenticated || _subscription != null)) {
+      return;
+    }
+    _isAuthenticated = isAuthenticated;
+    _subscription?.cancel();
+    _subscription = null;
+
+    if (isAuthenticated) {
+      _initStream();
+    } else {
+      _allTechnicians = [];
+      _isLoading = false;
+      _errorMessage = null;
+      notifyListeners();
+    }
   }
 
   void _initStream() {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     _subscription = _controller.getTechniciansStream().listen(
@@ -66,6 +92,7 @@ class TechnicianProvider extends ChangeNotifier {
   }
 
   Future<void> refreshTechnicians() async {
+    if (!_isAuthenticated) return;
     try {
       final list = await _controller.getAllTechnicians();
       if (list.isNotEmpty) {

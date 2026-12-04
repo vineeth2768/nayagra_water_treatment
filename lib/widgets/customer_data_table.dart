@@ -39,11 +39,12 @@ class CustomerDataTable extends StatelessWidget {
           // Table container: Fills 100% of available width in one view, with horizontal scroll fallback on small screens
           LayoutBuilder(
             builder: (context, constraints) {
+              final double tableMinWidth = constraints.maxWidth > 900 ? constraints.maxWidth : 900;
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minWidth: constraints.maxWidth,
+                    minWidth: tableMinWidth,
                   ),
                   child: DataTable(
                     headingRowHeight: 46,

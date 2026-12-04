@@ -25,13 +25,39 @@ class CustomerProvider extends ChangeNotifier {
   int _currentPage = 1;
   final int _pageSize = AppConstants.defaultPageSize;
 
-  CustomerProvider({required CustomerController controller})
-      : _controller = controller {
-    _initStream();
+  bool _isAuthenticated = false;
+
+  CustomerProvider({
+    required CustomerController controller,
+    bool autoInit = true,
+  }) : _controller = controller {
+    if (autoInit) {
+      _isAuthenticated = true;
+      _initStream();
+    }
+  }
+
+  void updateAuthState(bool isAuthenticated) {
+    if (_isAuthenticated == isAuthenticated && (!isAuthenticated || _subscription != null)) {
+      return;
+    }
+    _isAuthenticated = isAuthenticated;
+    _subscription?.cancel();
+    _subscription = null;
+
+    if (isAuthenticated) {
+      _initStream();
+    } else {
+      _allCustomers = [];
+      _isLoading = false;
+      _errorMessage = null;
+      notifyListeners();
+    }
   }
 
   void _initStream() {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     _subscription = _controller.getCustomersStream().listen(
@@ -104,6 +130,7 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   Future<void> refreshCustomers() async {
+    if (!_isAuthenticated) return;
     try {
       final list = await _controller.getAllCustomers();
       if (list.isNotEmpty) {

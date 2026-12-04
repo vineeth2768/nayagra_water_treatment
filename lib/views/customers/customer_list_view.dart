@@ -37,6 +37,7 @@ class _CustomerListViewState extends State<CustomerListView> {
     final customerProvider = context.watch<CustomerProvider>();
     final customers = customerProvider.paginatedCustomers;
     final totalCustomers = customerProvider.filteredCustomers.length;
+    final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return MainLayout(
       title: AppStrings.customers,
@@ -56,25 +57,32 @@ class _CustomerListViewState extends State<CustomerListView> {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFC53030), // Classic PDF Red badge style
             foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 8 : 12),
           ),
           icon: const Icon(Icons.picture_as_pdf_rounded, size: 16),
-          label: const Text('Download PDF'),
+          label: Text(isMobile ? 'PDF' : 'Download PDF', style: TextStyle(fontSize: isMobile ? 12 : 14)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: isMobile ? 4 : 8),
         OutlinedButton.icon(
           onPressed: () => customerProvider.exportCustomersToCsv(),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 8 : 12),
+          ),
           icon: const Icon(Icons.file_download_outlined, size: 16),
-          label: const Text('Export CSV'),
+          label: Text(isMobile ? 'CSV' : 'Export CSV', style: TextStyle(fontSize: isMobile ? 12 : 14)),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: isMobile ? 4 : 12),
         ElevatedButton.icon(
           onPressed: () => context.go(RouteNames.addCustomer),
+          style: ElevatedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: isMobile ? 8 : 12),
+          ),
           icon: const Icon(Icons.person_add_rounded, size: 16),
-          label: const Text('Add Customer'),
+          label: Text(isMobile ? 'Add' : 'Add Customer', style: TextStyle(fontSize: isMobile ? 12 : 14)),
         ),
       ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -128,22 +136,30 @@ class _CustomerListViewState extends State<CustomerListView> {
         alignment: WrapAlignment.spaceBetween,
         children: [
           // Search Input
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320, minWidth: 220),
-            child: TextField(
-              onChanged: provider.setSearchQuery,
-              decoration: InputDecoration(
-                hintText: 'Search by name, phone, site, city...',
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
-                suffixIcon: provider.searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 16),
-                        onPressed: () => provider.setSearchQuery(''),
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              ),
-            ),
+          LayoutBuilder(
+            builder: (context, c) {
+              final isSmall = c.maxWidth < 600;
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isSmall ? c.maxWidth : 320,
+                  minWidth: isSmall ? c.maxWidth : 220,
+                ),
+                child: TextField(
+                  onChanged: provider.setSearchQuery,
+                  decoration: InputDecoration(
+                    hintText: 'Search by name, phone, site, city...',
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                    suffixIcon: provider.searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 16),
+                            onPressed: () => provider.setSearchQuery(''),
+                          )
+                        : null,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  ),
+                ),
+              );
+            },
           ),
 
           // Filters Row

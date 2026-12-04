@@ -66,17 +66,29 @@ class _NayagraCrmAppState extends State<NayagraCrmApp> {
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider(controller: _authController),
         ),
-        ChangeNotifierProvider<CustomerProvider>(
-          create: (_) => CustomerProvider(controller: _customerController),
+        ChangeNotifierProxyProvider<AuthProvider, CustomerProvider>(
+          create: (_) => CustomerProvider(controller: _customerController, autoInit: false),
+          update: (_, auth, previous) =>
+              (previous ?? CustomerProvider(controller: _customerController, autoInit: false))
+                ..updateAuthState(auth.isAuthenticated),
         ),
-        ChangeNotifierProvider<ServiceProvider>(
-          create: (_) => ServiceProvider(controller: _serviceController),
+        ChangeNotifierProxyProvider<AuthProvider, ServiceProvider>(
+          create: (_) => ServiceProvider(controller: _serviceController, autoInit: false),
+          update: (_, auth, previous) =>
+              (previous ?? ServiceProvider(controller: _serviceController, autoInit: false))
+                ..updateAuthState(auth.isAuthenticated),
         ),
-        ChangeNotifierProvider<TechnicianProvider>(
-          create: (_) => TechnicianProvider(controller: _technicianController),
+        ChangeNotifierProxyProvider<AuthProvider, TechnicianProvider>(
+          create: (_) => TechnicianProvider(controller: _technicianController, autoInit: false),
+          update: (_, auth, previous) =>
+              (previous ?? TechnicianProvider(controller: _technicianController, autoInit: false))
+                ..updateAuthState(auth.isAuthenticated),
         ),
-        ChangeNotifierProvider<DashboardProvider>(
-          create: (_) => DashboardProvider(controller: _dashboardController),
+        ChangeNotifierProxyProvider<AuthProvider, DashboardProvider>(
+          create: (_) => DashboardProvider(controller: _dashboardController, autoInit: false),
+          update: (_, auth, previous) =>
+              (previous ?? DashboardProvider(controller: _dashboardController, autoInit: false))
+                ..updateAuthState(auth.isAuthenticated),
         ),
       ],
       child: Builder(

@@ -20,11 +20,16 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 900;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool isSmallScreen = screenWidth < 900;
+    final bool isMobile = screenWidth < 600;
 
     return Container(
-      height: 70,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 24,
+        vertical: isMobile ? 8 : 12,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -37,8 +42,11 @@ class AppHeader extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
               onPressed: onMenuPressed,
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
           ],
           Expanded(
             child: Column(
@@ -47,13 +55,15 @@ class AppHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 20,
+                  style: TextStyle(
+                    fontSize: isMobile ? 16 : 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (subtitle != null) ...[
+                if (subtitle != null && !isMobile) ...[
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
@@ -61,6 +71,8 @@ class AppHeader extends StatelessWidget {
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ],
@@ -93,12 +105,24 @@ class AppHeader extends StatelessWidget {
             ),
             const SizedBox(width: 14),
           ],
-          if (actions != null) ...actions!,
+          if (actions != null)
+            Wrap(
+              spacing: isMobile ? 6 : 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions!,
+            ),
           if (actions == null) ...[
             ElevatedButton.icon(
               onPressed: () => context.go(RouteNames.addCustomer),
               icon: const Icon(Icons.person_add_rounded, size: 16),
-              label: const Text('Add Customer'),
+              label: Text(isMobile ? 'Add' : 'Add Customer'),
+              style: isMobile
+                  ? ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 12),
+                    )
+                  : null,
             ),
           ],
         ],
