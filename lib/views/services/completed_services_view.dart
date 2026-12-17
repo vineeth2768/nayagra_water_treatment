@@ -10,8 +10,29 @@ import '../../widgets/main_layout.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/empty_state_widget.dart';
 
-class CompletedServicesView extends StatelessWidget {
+class CompletedServicesView extends StatefulWidget {
   const CompletedServicesView({super.key});
+
+  @override
+  State<CompletedServicesView> createState() => _CompletedServicesViewState();
+}
+
+class _CompletedServicesViewState extends State<CompletedServicesView> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: context.read<ServiceProvider>().completedSearchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,27 +96,41 @@ class CompletedServicesView extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         children: [
           // Search
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340, minWidth: 220),
-            child: TextField(
-              onChanged: provider.setCompletedSearch,
-              decoration: InputDecoration(
-                hintText: 'Search customer, technician, parts...',
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
-                suffixIcon: provider.completedSearchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 16),
-                        onPressed: () => provider.setCompletedSearch(''),
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              ),
-            ),
+          LayoutBuilder(
+            builder: (context, c) {
+              final isSmall = c.maxWidth < 600;
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isSmall ? c.maxWidth : 340,
+                  minWidth: isSmall ? c.maxWidth : 220,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: provider.setCompletedSearch,
+                  decoration: InputDecoration(
+                    hintText: 'Search customer, technician, parts...',
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                    suffixIcon: provider.completedSearchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 16),
+                            onPressed: () {
+                              _searchController.clear();
+                              provider.setCompletedSearch('');
+                            },
+                          )
+                        : null,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  ),
+                ),
+              );
+            },
           ),
 
           // Date Range
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               OutlinedButton.icon(
                 icon: const Icon(Icons.date_range_rounded, size: 16),
@@ -117,14 +152,15 @@ class CompletedServicesView extends StatelessWidget {
                   }
                 },
               ),
-              if (provider.completedSearchQuery.isNotEmpty || provider.completedDateRange != null) ...[
-                const SizedBox(width: 10),
+              if (provider.completedSearchQuery.isNotEmpty || provider.completedDateRange != null)
                 TextButton.icon(
-                  onPressed: () => provider.resetCompletedFilters(),
+                  onPressed: () {
+                    _searchController.clear();
+                    provider.resetCompletedFilters();
+                  },
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Reset'),
                 ),
-              ],
             ],
           ),
         ],

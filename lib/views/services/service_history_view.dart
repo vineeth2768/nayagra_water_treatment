@@ -18,8 +18,15 @@ class ServiceHistoryView extends StatefulWidget {
 }
 
 class _ServiceHistoryViewState extends State<ServiceHistoryView> {
+  final _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedStatus = 'All';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,16 +76,34 @@ class _ServiceHistoryViewState extends State<ServiceHistoryView> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 320, minWidth: 220),
-                    child: TextField(
-                      onChanged: (val) => setState(() => _searchQuery = val),
-                      decoration: const InputDecoration(
-                        hintText: 'Search ledger by customer, site, technician...',
-                        prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      ),
-                    ),
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final isSmall = c.maxWidth < 600;
+                      return ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isSmall ? c.maxWidth : 320,
+                          minWidth: isSmall ? c.maxWidth : 220,
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                          decoration: InputDecoration(
+                            hintText: 'Search ledger by customer, site, technician...',
+                            prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear_rounded, size: 16),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  )
+                                : null,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   Wrap(
                     spacing: 10,

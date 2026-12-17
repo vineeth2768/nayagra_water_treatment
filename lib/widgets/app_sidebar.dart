@@ -269,8 +269,9 @@ class AppSidebar extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
-          Navigator.of(context).pop();
+        final scaffold = Scaffold.maybeOf(context);
+        if (scaffold?.isDrawerOpen ?? false) {
+          scaffold!.closeDrawer();
         }
         if (!isActive) {
           context.go(route);

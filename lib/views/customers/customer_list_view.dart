@@ -22,14 +22,25 @@ class CustomerListView extends StatefulWidget {
 }
 
 class _CustomerListViewState extends State<CustomerListView> {
+  late final TextEditingController _searchController;
+
   @override
   void initState() {
     super.initState();
+    _searchController = TextEditingController(
+      text: context.read<CustomerProvider>().searchQuery,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<CustomerProvider>().refreshCustomers();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -145,6 +156,7 @@ class _CustomerListViewState extends State<CustomerListView> {
                   minWidth: isSmall ? c.maxWidth : 220,
                 ),
                 child: TextField(
+                  controller: _searchController,
                   onChanged: provider.setSearchQuery,
                   decoration: InputDecoration(
                     hintText: 'Search by name, phone, site, city...',
@@ -152,7 +164,10 @@ class _CustomerListViewState extends State<CustomerListView> {
                     suffixIcon: provider.searchQuery.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear_rounded, size: 16),
-                            onPressed: () => provider.setSearchQuery(''),
+                            onPressed: () {
+                              _searchController.clear();
+                              provider.setSearchQuery('');
+                            },
                           )
                         : null,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -215,7 +230,10 @@ class _CustomerListViewState extends State<CustomerListView> {
                   provider.selectedPlantType != null ||
                   provider.selectedServiceStatus != null)
                 TextButton.icon(
-                  onPressed: () => provider.resetFilters(),
+                  onPressed: () {
+                    _searchController.clear();
+                    provider.resetFilters();
+                  },
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Reset'),
                 ),

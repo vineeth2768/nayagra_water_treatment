@@ -4,7 +4,7 @@ import '../core/constants/app_colors.dart';
 import 'app_sidebar.dart';
 import 'app_header.dart';
 
-class MainLayout extends StatelessWidget {
+class MainLayout extends StatefulWidget {
   final Widget child;
   final String title;
   final String? subtitle;
@@ -19,14 +19,20 @@ class MainLayout extends StatelessWidget {
   });
 
   @override
+  State<MainLayout> createState() => _MainLayoutState();
+}
+
+class _MainLayoutState extends State<MainLayout> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isSmallScreen = screenWidth < 900;
     final currentRoute = GoRouterState.of(context).uri.toString();
-    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
-      key: scaffoldKey,
+      key: _scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: isSmallScreen
           ? Drawer(
@@ -44,15 +50,15 @@ class MainLayout extends StatelessWidget {
             child: Column(
               children: [
                 AppHeader(
-                  title: title,
-                  subtitle: subtitle,
-                  actions: headerActions,
+                  title: widget.title,
+                  subtitle: widget.subtitle,
+                  actions: widget.headerActions,
                   onMenuPressed: isSmallScreen
-                      ? () => scaffoldKey.currentState?.openDrawer()
+                      ? () => _scaffoldKey.currentState?.openDrawer()
                       : null,
                 ),
                 Expanded(
-                  child: child,
+                  child: widget.child,
                 ),
               ],
             ),

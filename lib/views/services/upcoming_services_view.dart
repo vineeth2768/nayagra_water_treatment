@@ -15,8 +15,29 @@ import '../../widgets/loading_widget.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/confirmation_dialog.dart';
 
-class UpcomingServicesView extends StatelessWidget {
+class UpcomingServicesView extends StatefulWidget {
   const UpcomingServicesView({super.key});
+
+  @override
+  State<UpcomingServicesView> createState() => _UpcomingServicesViewState();
+}
+
+class _UpcomingServicesViewState extends State<UpcomingServicesView> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: context.read<ServiceProvider>().upcomingSearchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,22 +102,34 @@ class UpcomingServicesView extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         children: [
           // Search
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300, minWidth: 200),
-            child: TextField(
-              onChanged: provider.setUpcomingSearch,
-              decoration: InputDecoration(
-                hintText: 'Search customer, site, city...',
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
-                suffixIcon: provider.upcomingSearchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 16),
-                        onPressed: () => provider.setUpcomingSearch(''),
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              ),
-            ),
+          LayoutBuilder(
+            builder: (context, c) {
+              final isSmall = c.maxWidth < 600;
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isSmall ? c.maxWidth : 300,
+                  minWidth: isSmall ? c.maxWidth : 200,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: provider.setUpcomingSearch,
+                  decoration: InputDecoration(
+                    hintText: 'Search customer, site, city...',
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                    suffixIcon: provider.upcomingSearchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 16),
+                            onPressed: () {
+                              _searchController.clear();
+                              provider.setUpcomingSearch('');
+                            },
+                          )
+                        : null,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  ),
+                ),
+              );
+            },
           ),
 
           // Filters
@@ -172,7 +205,10 @@ class UpcomingServicesView extends StatelessWidget {
                   provider.upcomingCityFilter != null ||
                   provider.upcomingDateRange != null)
                 TextButton.icon(
-                  onPressed: () => provider.resetUpcomingFilters(),
+                  onPressed: () {
+                    _searchController.clear();
+                    provider.resetUpcomingFilters();
+                  },
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Reset'),
                 ),
