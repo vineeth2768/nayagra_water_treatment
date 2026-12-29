@@ -37,7 +37,7 @@ class _RescheduleServiceDialogState extends State<RescheduleServiceDialog> {
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Column(
+          child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -103,14 +103,16 @@ class _RescheduleServiceDialogState extends State<RescheduleServiceDialog> {
                 ),
               ),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: 12,
+                overflowSpacing: 8,
                 children: [
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 12),
                   ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(_selectedDate),
                     child: const Text('Update Schedule'),
@@ -118,7 +120,7 @@ class _RescheduleServiceDialogState extends State<RescheduleServiceDialog> {
                 ],
               ),
             ],
-          ),
+          )),
         ),
       ),
     );

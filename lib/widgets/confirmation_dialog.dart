@@ -45,7 +45,7 @@ class ConfirmationDialog extends StatelessWidget {
       child: Container(
         width: 420,
         padding: const EdgeInsets.all(24),
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -86,14 +86,16 @@ class ConfirmationDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 12,
+              overflowSpacing: 8,
               children: [
                 OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(false),
                   child: Text(cancelText),
                 ),
-                const SizedBox(width: 12),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isDestructive ? AppColors.danger : AppColors.primary,
@@ -104,7 +106,7 @@ class ConfirmationDialog extends StatelessWidget {
               ],
             ),
           ],
-        ),
+        )),
       ),
     );
   }

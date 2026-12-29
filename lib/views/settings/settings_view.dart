@@ -78,6 +78,7 @@ class _SettingsViewState extends State<SettingsView> {
                           const SizedBox(height: 8),
                           DropdownButtonFormField<int>(
                             initialValue: _serviceInterval,
+                            isExpanded: true,
                             decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
                             items: const [
                               DropdownMenuItem(value: 3, child: Text('Every 3 Months (Quarterly)')),
@@ -100,6 +101,7 @@ class _SettingsViewState extends State<SettingsView> {
                           const SizedBox(height: 8),
                           DropdownButtonFormField<int>(
                             initialValue: _dueSoonDays,
+                            isExpanded: true,
                             decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
                             items: const [
                               DropdownMenuItem(value: 15, child: Text('15 Days Before')),
@@ -125,6 +127,7 @@ class _SettingsViewState extends State<SettingsView> {
                                 const SizedBox(height: 8),
                                 DropdownButtonFormField<int>(
                                   initialValue: _serviceInterval,
+                                  isExpanded: true,
                                   decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
                                   items: const [
                                     DropdownMenuItem(value: 3, child: Text('Every 3 Months (Quarterly)')),
@@ -149,6 +152,7 @@ class _SettingsViewState extends State<SettingsView> {
                                 const SizedBox(height: 8),
                                 DropdownButtonFormField<int>(
                                   initialValue: _dueSoonDays,
+                                  isExpanded: true,
                                   decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
                                   items: const [
                                     DropdownMenuItem(value: 15, child: Text('15 Days Before')),
@@ -208,12 +212,14 @@ class _SettingsViewState extends State<SettingsView> {
             children: [
               Icon(icon, size: 20, color: AppColors.secondary),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

@@ -196,6 +196,7 @@ class _CompleteServiceDialogState extends State<CompleteServiceDialog> {
                   if (activeTechs.isNotEmpty) ...[
                     DropdownButtonFormField<String>(
                       initialValue: _selectedTechId,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Assigned Technician *',
                         prefixIcon: Icon(Icons.engineering_outlined, size: 18),
@@ -306,14 +307,16 @@ class _CompleteServiceDialogState extends State<CompleteServiceDialog> {
                   const SizedBox(height: 24),
 
                   // Dialog Actions
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    spacing: 12,
+                    overflowSpacing: 8,
                     children: [
                       OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
                         child: const Text('Cancel'),
                       ),
-                      const SizedBox(width: 12),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                         onPressed: () {

@@ -162,7 +162,7 @@ class _TechniciansViewState extends State<TechniciansView> {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            mainAxisExtent: 180,
+            mainAxisExtent: 100 + MediaQuery.textScalerOf(context).scale(80),
           ),
           itemCount: list.length,
           itemBuilder: (context, index) {
@@ -259,15 +259,18 @@ class _TechniciansViewState extends State<TechniciansView> {
             children: [
               const Icon(Icons.phone_outlined, size: 15, color: AppColors.secondary),
               const SizedBox(width: 8),
-              SelectableText(
-                t.phoneNumber,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: SelectableText(
+                  t.phoneNumber,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(

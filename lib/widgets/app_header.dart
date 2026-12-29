@@ -25,15 +25,14 @@ class AppHeader extends StatelessWidget {
     final bool isMobile = screenWidth < 600;
     final List<Widget> nonSpacerActions =
         actions?.where((w) => w is! SizedBox).toList() ?? [];
-    final bool stackActionsOnMobile = isMobile && nonSpacerActions.length > 2;
 
-    final Widget actionRow = actions != null
+    Widget buildActions({required bool stacked}) => actions != null
         ? Wrap(
             spacing: isMobile ? 6 : 8,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             alignment: WrapAlignment.end,
-            children: stackActionsOnMobile ? nonSpacerActions : actions!,
+            children: stacked ? nonSpacerActions : actions!,
           )
         : ElevatedButton.icon(
             onPressed: () => context.go(RouteNames.addCustomer),
@@ -42,7 +41,6 @@ class AppHeader extends StatelessWidget {
             style: isMobile
                 ? ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    textStyle: const TextStyle(fontSize: 12),
                   )
                 : null,
           );
@@ -59,102 +57,118 @@ class AppHeader extends StatelessWidget {
           bottom: BorderSide(color: AppColors.border, width: 1),
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              if (isSmallScreen) ...[
-                IconButton(
-                  tooltip: 'Open Menu',
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
-                  onPressed: onMenuPressed ?? () => Scaffold.maybeOf(context)?.openDrawer(),
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                ),
-                const SizedBox(width: 4),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
+      child: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Three or more buttons need their own line unless the header is wide.
+            final stackActions = nonSpacerActions.length > 2 && constraints.maxWidth < 760;
+            final showDate = !isSmallScreen && constraints.maxWidth >= (nonSpacerActions.length > 2 ? 1080 : 700);
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: isMobile ? 16 : 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                    if (isSmallScreen) ...[
+                      IconButton(
+                        tooltip: 'Open Menu',
+                        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+                        onPressed: onMenuPressed ?? () => Scaffold.maybeOf(context)?.openDrawer(),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (subtitle != null && !isMobile) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(child: _buildTitle(isMobile)),
+                    if (showDate) ...[
+                      const SizedBox(width: 14),
+                      _buildDatePill(),
+                      const SizedBox(width: 6),
+                    ],
+                    if (!stackActions) ...[
+                      const SizedBox(width: 8),
+                      if (isMobile)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: screenWidth * 0.55),
+                          child: buildActions(stacked: false),
+                        )
+                      else
+                        buildActions(stacked: false),
                     ],
                   ],
                 ),
-              ),
-              if (!isSmallScreen) ...[
-                // Today's date indicator
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
+                if (stackActions) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: buildActions(stacked: true),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textSecondary),
-                      const SizedBox(width: 6),
-                      Text(
-                        DateFormatter.formatDate(DateTime.now()),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
+                ],
               ],
-              if (!stackActionsOnMobile) ...[
-                const SizedBox(width: 8),
-                if (isMobile)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: screenWidth * 0.55),
-                    child: actionRow,
-                  )
-                else
-                  actionRow,
-              ],
-            ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTitle(bool isMobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: isMobile ? 16 : 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
           ),
-          if (stackActionsOnMobile) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: actionRow,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (subtitle != null && !isMobile) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
             ),
-          ],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildDatePill() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textSecondary),
+          const SizedBox(width: 6),
+          Text(
+            DateFormatter.formatDate(DateTime.now()),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
   }
 }
-

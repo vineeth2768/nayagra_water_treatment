@@ -7,6 +7,7 @@ import '../../core/utils/date_formatter.dart';
 import '../../models/service_model.dart';
 import '../../providers/service_provider.dart';
 import '../../widgets/main_layout.dart';
+import '../../widgets/report_table.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/empty_state_widget.dart';
 
@@ -169,143 +170,113 @@ class _CompletedServicesViewState extends State<CompletedServicesView> {
   }
 
   Widget _buildCompletedTable(BuildContext context, List<ServiceModel> services) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final double tableMinWidth = constraints.maxWidth > 950 ? constraints.maxWidth : 950;
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: tableMinWidth,
+    return ReportTable<ServiceModel>(
+      rows: services,
+      columns: [
+        ReportColumn(
+          label: 'Customer',
+          flex: 12,
+          role: ReportColumnRole.title,
+          cell: (s) => InkWell(
+            onTap: () => context.go('/customers/${s.customerId}'),
+            child: Text(
+              s.customerName,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+                fontSize: 13,
               ),
-              child: DataTable(
-                headingRowHeight: 46,
-                dataRowMinHeight: 56,
-                dataRowMaxHeight: 74,
-                horizontalMargin: 16,
-                columnSpacing: 16,
-            columns: const [
-              DataColumn(label: Text('CUSTOMER')),
-              DataColumn(label: Text('SITE')),
-              DataColumn(label: Text('CYCLE')),
-              DataColumn(label: Text('COMPLETED ON')),
-              DataColumn(label: Text('TECHNICIAN')),
-              DataColumn(label: Text('SERVICE WORK / NOTES')),
-              DataColumn(label: Text('NEXT SCHEDULED')),
-              DataColumn(label: Text('ACTIONS')),
-            ],
-            rows: services.map((s) {
-              return DataRow(
-                cells: [
-                  // Customer Name
-                  DataCell(
-                    InkWell(
-                      onTap: () => context.go('/customers/${s.customerId}'),
-                      child: Text(
-                        s.customerName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Site
-                  DataCell(
-                    Text(s.siteName.isNotEmpty ? s.siteName : '-', style: const TextStyle(fontSize: 13)),
-                  ),
-                  // Service Number
-                  DataCell(
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.infoLight,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
-                      ),
-                      child: Text(
-                        'Service #${s.serviceNumber}',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.info),
-                      ),
-                    ),
-                  ),
-                  // Completed Date
-                  DataCell(
-                    Text(
-                      DateFormatter.formatDate(s.completedDate ?? s.updatedAt),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                    ),
-                  ),
-                  // Technician
-                  DataCell(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.person_pin_circle_outlined, size: 16, color: AppColors.secondary),
-                        const SizedBox(width: 6),
-                        Text(
-                          s.technicianName ?? 'Unassigned',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Notes & Changes
-                  DataCell(
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 260),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            s.serviceNotes ?? 'No notes recorded',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (s.changesMade != null && s.changesMade!.isNotEmpty)
-                            Text(
-                              'Replaced: ${s.changesMade}',
-                              style: const TextStyle(fontSize: 10, color: AppColors.textMuted, fontStyle: FontStyle.italic),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Next Service Date
-                  DataCell(
-                    Text(
-                      DateFormatter.formatDate(s.nextServiceDate),
-                      style: const TextStyle(fontSize: 12, color: AppColors.secondary, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  // Actions
-                  DataCell(
-                    IconButton(
-                      tooltip: 'View Full Service Report',
-                      icon: const Icon(Icons.receipt_long_rounded, size: 18, color: AppColors.primary),
-                      onPressed: () => _showServiceReportDialog(context, s),
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
+            ),
           ),
         ),
-      );
-    },
-  ),
-);
+        ReportColumn(
+          label: 'Site',
+          flex: 12,
+          cell: (s) => Text(s.siteName.isNotEmpty ? s.siteName : '-', style: const TextStyle(fontSize: 13)),
+        ),
+        ReportColumn(
+          label: 'Cycle',
+          width: 88,
+          role: ReportColumnRole.badge,
+          cell: (s) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: AppColors.infoLight,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+            ),
+            child: Text(
+              'Service #${s.serviceNumber}',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.info),
+            ),
+          ),
+        ),
+        ReportColumn(
+          label: 'Completed On',
+          flex: 9,
+          cell: (s) => Text(
+            DateFormatter.formatDate(s.completedDate ?? s.updatedAt),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
+        ),
+        ReportColumn(
+          label: 'Technician',
+          flex: 11,
+          cell: (s) => Row(
+            children: [
+              const Icon(Icons.person_pin_circle_outlined, size: 16, color: AppColors.secondary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  s.technicianName ?? 'Unassigned',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ],
+          ),
+        ),
+        ReportColumn(
+          label: 'Service Work / Notes',
+          flex: 20,
+          cell: (s) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.serviceNotes ?? 'No notes recorded',
+                style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (s.changesMade != null && s.changesMade!.isNotEmpty)
+                Text(
+                  'Replaced: ${s.changesMade}',
+                  style: const TextStyle(fontSize: 10, color: AppColors.textMuted, fontStyle: FontStyle.italic),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+        ReportColumn(
+          label: 'Next Scheduled',
+          flex: 10,
+          cell: (s) => Text(
+            DateFormatter.formatDate(s.nextServiceDate),
+            style: const TextStyle(fontSize: 12, color: AppColors.secondary, fontWeight: FontWeight.w600),
+          ),
+        ),
+        ReportColumn(
+          label: 'Report',
+          width: 52,
+          role: ReportColumnRole.actions,
+          cell: (s) => IconButton(
+            tooltip: 'View Full Service Report',
+            icon: const Icon(Icons.receipt_long_rounded, size: 18, color: AppColors.primary),
+            onPressed: () => _showServiceReportDialog(context, s),
+          ),
+        ),
+      ],
+    );
   }
 
   void _showServiceReportDialog(BuildContext context, ServiceModel service) {
@@ -315,24 +286,21 @@ class _CompletedServicesViewState extends State<CompletedServicesView> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.verified_rounded, color: AppColors.info, size: 24),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Service Report #${service.serviceNumber}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                        ),
-                      ],
+                    const Icon(Icons.verified_rounded, color: AppColors.info, size: 24),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Service Report #${service.serviceNumber}',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -405,11 +373,13 @@ class _CompletedServicesViewState extends State<CompletedServicesView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 150,
+          Expanded(
+            flex: 2,
             child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ),
+          const SizedBox(width: 8),
           Expanded(
+            flex: 3,
             child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           ),
         ],

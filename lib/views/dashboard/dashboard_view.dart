@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +34,12 @@ class _DashboardViewState extends State<DashboardView> {
   Widget build(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
     final stats = dashboardProvider.stats;
-    final bool isMobile = MediaQuery.of(context).size.width < 600;
+    final Size screen = MediaQuery.sizeOf(context);
+    final bool isMobile = screen.width < 600;
+    final double gap = isMobile ? 12 : 16;
+    // On desktop the chart takes the height left over by the other cards, so a
+    // typical screen shows the whole dashboard at once.
+    final double chartHeight = screen.width >= 1200 ? (screen.height - 755).clamp(188.0, 260.0) : 200;
 
     return MainLayout(
       title: AppStrings.dashboard,
@@ -52,7 +58,6 @@ class _DashboardViewState extends State<DashboardView> {
           style: isMobile
               ? ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  textStyle: const TextStyle(fontSize: 12),
                 )
               : null,
         ),
@@ -62,54 +67,54 @@ class _DashboardViewState extends State<DashboardView> {
           : RefreshIndicator(
               onRefresh: () => dashboardProvider.loadStats(),
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(isMobile ? 12.0 : 24.0),
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 24, vertical: gap),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Overdue Services Alert Banner (if overdue > 0)
                     if (stats.overdueServices > 0) ...[
                       _buildOverdueBanner(context, stats.overdueServices),
-                      SizedBox(height: isMobile ? 14 : 24),
+                      SizedBox(height: gap),
                     ],
 
                     // Top 6 Summary Cards
                     _buildStatsGrid(context, stats),
-                    SizedBox(height: isMobile ? 16 : 24),
+                    SizedBox(height: gap),
 
                     // Charts Row (Service Activity Bar Chart & Plant Types Breakdown)
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        if (constraints.maxWidth > 950) {
+                        if (constraints.maxWidth > 800) {
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(flex: 3, child: _buildServiceActivityCard(stats)),
-                              const SizedBox(width: 24),
+                              Expanded(flex: 3, child: _buildServiceActivityCard(context, stats, chartHeight)),
+                              SizedBox(width: gap),
                               Expanded(flex: 2, child: _buildPlantDistributionCard(stats)),
                             ],
                           );
                         } else {
                           return Column(
                             children: [
-                              _buildServiceActivityCard(stats),
-                              const SizedBox(height: 24),
+                              _buildServiceActivityCard(context, stats, chartHeight),
+                              SizedBox(height: gap),
                               _buildPlantDistributionCard(stats),
                             ],
                           );
                         }
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: gap),
 
                     // Tables Row: Upcoming Schedules & Recent Completed
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        if (constraints.maxWidth > 950) {
+                        if (constraints.maxWidth > 800) {
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: _buildUpcomingScheduleCard(context, stats)),
-                              const SizedBox(width: 24),
+                              SizedBox(width: gap),
                               Expanded(child: _buildRecentCustomersCard(context, stats)),
                             ],
                           );
@@ -117,7 +122,7 @@ class _DashboardViewState extends State<DashboardView> {
                           return Column(
                             children: [
                               _buildUpcomingScheduleCard(context, stats),
-                              const SizedBox(height: 24),
+                              SizedBox(height: gap),
                               _buildRecentCustomersCard(context, stats),
                             ],
                           );
@@ -130,6 +135,10 @@ class _DashboardViewState extends State<DashboardView> {
             ),
     );
   }
+
+  /// Compact rows at normal text size, full height when the text is enlarged.
+  static VisualDensity _listDensity(BuildContext context) =>
+      VisualDensity(vertical: MediaQuery.textScalerOf(context).scale(1) > 1.1 ? 0 : -3);
 
   Widget _buildOverdueBanner(BuildContext context, int count) {
     return Container(
@@ -304,36 +313,42 @@ class _DashboardViewState extends State<DashboardView> {
               ],
             ],
           );
-        } else if (constraints.maxWidth >= 550) {
-          // Tablet: 3 columns
-          return GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.6,
-            children: cards,
-          );
-        } else {
-          // Mobile: 2 columns
-          return GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+        }
+        // Tablet: 3 columns. Phone: 2 columns.
+        return GridView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: constraints.maxWidth >= 550 ? 3 : 2,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.25,
-            children: cards,
-          );
-        }
+            mainAxisExtent: 38 + MediaQuery.textScalerOf(context).scale(78),
+          ),
+          children: cards,
+        );
       },
     );
   }
 
-  Widget _buildServiceActivityCard(dynamic stats) {
+  /// Smallest 1, 2 or 5 x 10^n step that covers [highest] in at most five steps.
+  static double _axisStep(int highest) {
+    for (double magnitude = 1; ; magnitude *= 10) {
+      for (final base in const [1, 2, 5]) {
+        if (base * magnitude * 5 >= highest) return base * magnitude;
+      }
+    }
+  }
+
+  Widget _buildServiceActivityCard(BuildContext context, dynamic stats, double chartHeight) {
     final Map<String, int> activity = stats.monthlyServiceActivity;
     final keys = activity.keys.toList();
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    // Scale the axis to the data; a fixed maximum lets tall bars run out of the card.
+    final int highest = activity.values.fold(0, math.max);
+    final double step = _axisStep(highest);
+    final double maxY = step * math.max(1, (highest / step).ceil());
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -345,30 +360,29 @@ class _DashboardViewState extends State<DashboardView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
+          Row(
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Monthly Service Activity',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Monthly Service Activity',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Maintenance and inspection volume across last 6 months',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
-                ],
+                    SizedBox(height: 4),
+                    Text(
+                      'Maintenance and inspection volume across last 6 months',
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -381,25 +395,27 @@ class _DashboardViewState extends State<DashboardView> {
                   children: [
                     Icon(Icons.bar_chart_rounded, size: 16, color: AppColors.secondary),
                     SizedBox(width: 6),
-                    Text('6-Month Trend', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('6 Months', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           SizedBox(
-            height: 220,
+            height: chartHeight,
             child: BarChart(
               BarChartData(
                 alignment: BarChartAlignment.spaceAround,
-                maxY: 10,
+                maxY: maxY,
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
                     getTooltipColor: (_) => AppColors.primary,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       return BarTooltipItem(
-                        '${keys[group.x]}: ${rod.toY.toInt()} services',
+                        '${keys[group.x]}: ${activity[keys[group.x]]} services',
                         const TextStyle(color: Colors.white, fontSize: 12),
                       );
                     },
@@ -410,14 +426,21 @@ class _DashboardViewState extends State<DashboardView> {
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
+                      reservedSize: 10 + textScaler.scale(16),
                       getTitlesWidget: (value, meta) {
                         final idx = value.toInt();
                         if (idx >= 0 && idx < keys.length) {
                           return Padding(
                             padding: const EdgeInsets.only(top: 8.0),
-                            child: Text(
-                              keys[idx],
-                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                            child: SizedBox(
+                              width: meta.parentAxisSize / keys.length - 4,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  keys[idx],
+                                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                ),
+                              ),
                             ),
                           );
                         }
@@ -428,16 +451,12 @@ class _DashboardViewState extends State<DashboardView> {
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 28,
-                      getTitlesWidget: (value, meta) {
-                        if (value % 2 == 0) {
-                          return Text(
-                            value.toInt().toString(),
-                            style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
+                      reservedSize: textScaler.scale(28),
+                      interval: step,
+                      getTitlesWidget: (value, meta) => Text(
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                      ),
                     ),
                   ),
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -446,6 +465,7 @@ class _DashboardViewState extends State<DashboardView> {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
+                  horizontalInterval: step,
                   getDrawingHorizontalLine: (value) => const FlLine(
                     color: AppColors.borderSubtle,
                     strokeWidth: 1,
@@ -458,7 +478,7 @@ class _DashboardViewState extends State<DashboardView> {
                     x: index,
                     barRods: [
                       BarChartRodData(
-                        toY: val == 0 ? 0.3 : val,
+                        toY: val == 0 ? maxY * 0.02 : val,
                         color: index == keys.length - 1 ? AppColors.secondary : AppColors.primary,
                         width: 22,
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
@@ -478,7 +498,7 @@ class _DashboardViewState extends State<DashboardView> {
     final Map<String, int> distribution = stats.plantTypeDistribution;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -500,7 +520,7 @@ class _DashboardViewState extends State<DashboardView> {
             'Installed plant technology breakdown',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           if (distribution.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24.0),
@@ -511,7 +531,7 @@ class _DashboardViewState extends State<DashboardView> {
               final total = stats.totalCustomers == 0 ? 1 : stats.totalCustomers;
               final percent = (entry.value / total);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
+                padding: const EdgeInsets.only(bottom: 9),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -553,7 +573,7 @@ class _DashboardViewState extends State<DashboardView> {
     final List upcoming = stats.upcomingSchedule;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -563,11 +583,12 @@ class _DashboardViewState extends State<DashboardView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Upcoming Service Schedule',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              const Expanded(
+                child: Text(
+                  'Upcoming Service Schedule',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
               ),
               TextButton(
                 onPressed: () => context.go(RouteNames.upcomingServices),
@@ -575,7 +596,7 @@ class _DashboardViewState extends State<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           if (upcoming.isEmpty)
             const Padding(
               padding: EdgeInsets.all(20.0),
@@ -591,6 +612,9 @@ class _DashboardViewState extends State<DashboardView> {
                 final s = upcoming[index];
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  minVerticalPadding: 2,
+                  visualDensity: _listDensity(context),
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -611,10 +635,14 @@ class _DashboardViewState extends State<DashboardView> {
                   ),
                   title: Text(
                     s.customerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                   subtitle: Text(
                     '${s.siteName} • Service #${s.serviceNumber}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                   trailing: Column(
@@ -652,7 +680,7 @@ class _DashboardViewState extends State<DashboardView> {
     final List recent = stats.recentCustomers;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -662,11 +690,12 @@ class _DashboardViewState extends State<DashboardView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Recently Added Customers',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              const Expanded(
+                child: Text(
+                  'Recently Added Customers',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
               ),
               TextButton(
                 onPressed: () => context.go(RouteNames.customers),
@@ -674,7 +703,7 @@ class _DashboardViewState extends State<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           if (recent.isEmpty)
             const Padding(
               padding: EdgeInsets.all(20.0),
@@ -690,7 +719,11 @@ class _DashboardViewState extends State<DashboardView> {
                 final c = recent[index];
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  minVerticalPadding: 2,
+                  visualDensity: _listDensity(context),
                   leading: CircleAvatar(
+                    radius: 16,
                     backgroundColor: AppColors.secondaryLight,
                     child: Text(
                       c.name.isNotEmpty ? c.name[0].toUpperCase() : 'C',
@@ -699,10 +732,14 @@ class _DashboardViewState extends State<DashboardView> {
                   ),
                   title: Text(
                     c.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                   subtitle: Text(
                     '${c.city.isNotEmpty ? c.city : 'Site'} • ${c.plantType}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                   trailing: IconButton(

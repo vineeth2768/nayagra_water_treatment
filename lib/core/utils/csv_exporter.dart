@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:csv/csv.dart';
 import 'package:flutter/foundation.dart';
-import 'package:web/web.dart' as web;
+import 'browser_download_stub.dart' if (dart.library.js_interop) 'browser_download_web.dart';
 
 class CsvExporter {
   /// Exports 2D list of data to a CSV file and triggers browser download
@@ -16,12 +16,7 @@ class CsvExporter {
       try {
         final base64String = base64Encode(bytes);
         final url = 'data:text/csv;charset=utf-8;base64,$base64String';
-        final anchor = web.HTMLAnchorElement()
-          ..href = url
-          ..download = filename.endsWith('.csv') ? filename : '$filename.csv';
-        web.document.body?.append(anchor);
-        anchor.click();
-        anchor.remove();
+        startBrowserDownload(url: url, filename: filename.endsWith('.csv') ? filename : '$filename.csv');
       } catch (e) {
         debugPrint('Web CSV download error: $e');
       }

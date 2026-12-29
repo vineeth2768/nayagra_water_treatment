@@ -189,8 +189,11 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                                       : AppColors.success.withValues(alpha: 0.3)),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
                             children: [
                               Text(
                                 'NEXT SERVICE DUE:',
@@ -203,6 +206,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                                 ),
                               ),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     DateFormatter.formatDate(customer.nextServiceDate),
@@ -332,19 +336,25 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
             color: AppColors.surface,
             child: TabBar(
               controller: _tabController,
-              isScrollable: isMobile,
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textSecondary,
               indicatorColor: AppColors.secondary,
               indicatorWeight: 3,
               labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              labelPadding: isMobile ? const EdgeInsets.symmetric(horizontal: 4) : null,
               tabs: [
-                const Tab(icon: Icon(Icons.info_outline_rounded, size: 18), text: '1. Overview'),
+                Tab(
+                  icon: const Icon(Icons.info_outline_rounded, size: 18),
+                  text: isMobile ? 'Overview' : '1. Overview',
+                ),
                 Tab(
                   icon: const Icon(Icons.history_rounded, size: 18),
-                  text: '2. 6-Month Service History (${services.length})',
+                  text: isMobile ? 'History (${services.length})' : '2. 6-Month Service History (${services.length})',
                 ),
-                const Tab(icon: Icon(Icons.notes_rounded, size: 18), text: '3. Technical Notes'),
+                Tab(
+                  icon: const Icon(Icons.notes_rounded, size: 18),
+                  text: isMobile ? 'Notes' : '3. Technical Notes',
+                ),
               ],
             ),
           ),
@@ -374,7 +384,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
 
   Widget _buildOverviewTab(BuildContext context, CustomerModel customer) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 700 ? 12.0 : 24.0),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1000),
@@ -459,11 +469,13 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                                 children: [
                                   const Icon(Icons.inventory_2_outlined, size: 20, color: AppColors.secondary),
                                   const SizedBox(width: 10),
-                                  const Text(
-                                    'Installed Products & Equipment',
-                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                  const Expanded(
+                                    child: Text(
+                                      'Installed Products & Equipment',
+                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                    ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 10),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
@@ -561,9 +573,11 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
             children: [
               Icon(icon, size: 18, color: AppColors.secondary),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
               ),
             ],
           ),
@@ -633,7 +647,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 700 ? 12.0 : 24.0),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 850),
@@ -696,25 +710,31 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Plant Installation & Commissioning',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        const Text(
+                          'Plant Installation & Commissioning',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                         ),
-                        child: Text(
-                          DateFormatter.formatDate(customer.installationDate),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            DateFormatter.formatDate(customer.installationDate),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -798,31 +818,40 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            'Service #${service.serviceNumber}',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                          ),
-                          const SizedBox(width: 10),
-                          ServiceStatusBadge(
-                            status: service.dynamicStatus,
-                            isDueSoon: isDueSoon,
-                          ),
-                        ],
-                      ),
-                      Text(
-                        DateFormatter.formatDate(isCompleted ? (service.completedDate ?? service.serviceDate) : service.serviceDate),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: isOverdue ? AppColors.danger : AppColors.textPrimary,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Service #${service.serviceNumber}',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: ServiceStatusBadge(
+                                status: service.dynamicStatus,
+                                isDueSoon: isDueSoon,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        Text(
+                          DateFormatter.formatDate(isCompleted ? (service.completedDate ?? service.serviceDate) : service.serviceDate),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isOverdue ? AppColors.danger : AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
 
@@ -832,9 +861,11 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                         children: [
                           const Icon(Icons.badge_outlined, size: 14, color: AppColors.textSecondary),
                           const SizedBox(width: 6),
-                          Text(
-                            'Serviced by: ${service.technicianName}',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          Expanded(
+                            child: Text(
+                              'Serviced by: ${service.technicianName}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            ),
                           ),
                         ],
                       ),
@@ -862,64 +893,71 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                     ],
                   ] else ...[
                     // Upcoming or Overdue Action buttons
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          DateFormatter.formatRemainingDays(service.serviceDate),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: isOverdue ? AppColors.danger : (isDueSoon ? AppColors.warning : AppColors.textSecondary),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                final newDate = await RescheduleServiceDialog.show(context, service);
-                                if (newDate != null && context.mounted) {
-                                  await provider.rescheduleService(
-                                    serviceId: service.id,
-                                    newDate: newDate,
-                                  );
-                                }
-                              },
-                              icon: const Icon(Icons.edit_calendar_rounded, size: 14),
-                              label: const Text('Reschedule', style: TextStyle(fontSize: 12)),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 6,
+                        children: [
+                          Text(
+                            DateFormatter.formatRemainingDays(service.serviceDate),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isOverdue ? AppColors.danger : (isDueSoon ? AppColors.warning : AppColors.textSecondary),
                             ),
-                            const SizedBox(width: 10),
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.success,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                              ),
-                              onPressed: () async {
-                                final res = await CompleteServiceDialog.show(context, service);
-                                if (res != null && context.mounted) {
-                                  await provider.markServiceCompleted(
-                                    serviceId: service.id,
-                                    completedDate: res['completedDate'],
-                                    technicianName: res['technicianName'],
-                                    serviceNotes: res['serviceNotes'],
-                                    changesMade: res['changesMade'],
-                                  );
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(AppStrings.serviceCompleted),
-                                        backgroundColor: AppColors.success,
-                                      ),
+                          ),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final newDate = await RescheduleServiceDialog.show(context, service);
+                                  if (newDate != null && context.mounted) {
+                                    await provider.rescheduleService(
+                                      serviceId: service.id,
+                                      newDate: newDate,
                                     );
                                   }
-                                }
-                              },
-                              icon: const Icon(Icons.check, size: 14),
-                              label: const Text('Mark Completed', style: TextStyle(fontSize: 12)),
-                            ),
-                          ],
-                        ),
-                      ],
+                                },
+                                icon: const Icon(Icons.edit_calendar_rounded, size: 14),
+                                label: const Text('Reschedule', style: TextStyle(fontSize: 12)),
+                              ),
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.success,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                ),
+                                onPressed: () async {
+                                  final res = await CompleteServiceDialog.show(context, service);
+                                  if (res != null && context.mounted) {
+                                    await provider.markServiceCompleted(
+                                      serviceId: service.id,
+                                      completedDate: res['completedDate'],
+                                      technicianName: res['technicianName'],
+                                      serviceNotes: res['serviceNotes'],
+                                      changesMade: res['changesMade'],
+                                    );
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(AppStrings.serviceCompleted),
+                                          backgroundColor: AppColors.success,
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                icon: const Icon(Icons.check, size: 14),
+                                label: const Text('Mark Completed', style: TextStyle(fontSize: 12)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ],
@@ -933,7 +971,7 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
 
   Widget _buildNotesTab(BuildContext context, CustomerModel customer) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 700 ? 12.0 : 24.0),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
@@ -951,9 +989,11 @@ class _CustomerDetailsViewState extends State<CustomerDetailsView> with SingleTi
                   children: [
                     Icon(Icons.notes_rounded, color: AppColors.secondary, size: 22),
                     SizedBox(width: 10),
-                    Text(
-                      'Customer & Plant Operational Notes',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    Expanded(
+                      child: Text(
+                        'Customer & Plant Operational Notes',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                      ),
                     ),
                   ],
                 ),

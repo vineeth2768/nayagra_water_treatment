@@ -178,66 +178,76 @@ class _CustomerListViewState extends State<CustomerListView> {
           ),
 
           // Filters Row
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // Service Status Filter
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 160, minWidth: 130),
-                child: DropdownButtonFormField<String>(
-                  initialValue: provider.selectedServiceStatus ?? 'All',
-                  isDense: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Service Status',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          LayoutBuilder(
+            builder: (context, c) {
+              final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+              final dropdownWidth = c.maxWidth >= 600
+                  ? (largeText ? 230.0 : 170.0)
+                  : (largeText ? c.maxWidth : (c.maxWidth - 12) / 2);
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  // Service Status Filter
+                  SizedBox(
+                    width: dropdownWidth,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: provider.selectedServiceStatus ?? 'All',
+                      isDense: true,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Service Status',
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'All', child: Text('All Statuses', style: TextStyle(fontSize: 13))),
+                        DropdownMenuItem(value: AppConstants.statusUpcoming, child: Text('Upcoming', style: TextStyle(fontSize: 13))),
+                        DropdownMenuItem(value: AppConstants.statusOverdue, child: Text('Overdue', style: TextStyle(fontSize: 13))),
+                        DropdownMenuItem(value: AppConstants.statusCompleted, child: Text('Completed', style: TextStyle(fontSize: 13))),
+                      ],
+                      onChanged: (val) => provider.setServiceStatusFilter(val == 'All' ? null : val),
+                    ),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'All', child: Text('All Statuses', style: TextStyle(fontSize: 13))),
-                    DropdownMenuItem(value: AppConstants.statusUpcoming, child: Text('Upcoming', style: TextStyle(fontSize: 13))),
-                    DropdownMenuItem(value: AppConstants.statusOverdue, child: Text('Overdue', style: TextStyle(fontSize: 13))),
-                    DropdownMenuItem(value: AppConstants.statusCompleted, child: Text('Completed', style: TextStyle(fontSize: 13))),
-                  ],
-                  onChanged: (val) => provider.setServiceStatusFilter(val == 'All' ? null : val),
-                ),
-              ),
 
-              // Sort By
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 180, minWidth: 140),
-                child: DropdownButtonFormField<String>(
-                  initialValue: provider.sortBy,
-                  isDense: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Sort By',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  // Sort By
+                  SizedBox(
+                    width: dropdownWidth,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: provider.sortBy,
+                      isDense: true,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Sort By',
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'createdAt_desc', child: Text('Recently Added', style: TextStyle(fontSize: 12))),
+                        DropdownMenuItem(value: 'installationDate_desc', child: Text('Newest Installed', style: TextStyle(fontSize: 12))),
+                        DropdownMenuItem(value: 'installationDate_asc', child: Text('Oldest Installed', style: TextStyle(fontSize: 12))),
+                        DropdownMenuItem(value: 'name_asc', child: Text('Name (A-Z)', style: TextStyle(fontSize: 12))),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) provider.setSortBy(val);
+                      },
+                    ),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'createdAt_desc', child: Text('Recently Added', style: TextStyle(fontSize: 12))),
-                    DropdownMenuItem(value: 'installationDate_desc', child: Text('Newest Installed', style: TextStyle(fontSize: 12))),
-                    DropdownMenuItem(value: 'installationDate_asc', child: Text('Oldest Installed', style: TextStyle(fontSize: 12))),
-                    DropdownMenuItem(value: 'name_asc', child: Text('Name (A-Z)', style: TextStyle(fontSize: 12))),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) provider.setSortBy(val);
-                  },
-                ),
-              ),
 
-              // Clear Filters Button
-              if (provider.searchQuery.isNotEmpty ||
-                  provider.selectedPlantType != null ||
-                  provider.selectedServiceStatus != null)
-                TextButton.icon(
-                  onPressed: () {
-                    _searchController.clear();
-                    provider.resetFilters();
-                  },
-                  icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Reset'),
-                ),
-            ],
+                  // Clear Filters Button
+                  if (provider.searchQuery.isNotEmpty ||
+                      provider.selectedPlantType != null ||
+                      provider.selectedServiceStatus != null)
+                    TextButton.icon(
+                      onPressed: () {
+                        _searchController.clear();
+                        provider.resetFilters();
+                      },
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Reset'),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
