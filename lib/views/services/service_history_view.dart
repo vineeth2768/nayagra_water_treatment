@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../models/service_model.dart';
 import '../../providers/service_provider.dart';
 import '../../widgets/main_layout.dart';
+import '../../widgets/report_table.dart';
 import '../../widgets/service_status_badge.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -106,7 +108,8 @@ class _ServiceHistoryViewState extends State<ServiceHistoryView> {
                     },
                   ),
                   Wrap(
-                    spacing: 10,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: ['All', 'Upcoming', 'Overdue', 'Completed'].map((status) {
                       final isSelected = _selectedStatus == status;
                       return ChoiceChip(
@@ -138,89 +141,76 @@ class _ServiceHistoryViewState extends State<ServiceHistoryView> {
                 subtitle: 'No records match the current filter selection.',
               )
             else
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final double tableMinWidth = constraints.maxWidth > 900 ? constraints.maxWidth : 900;
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: tableMinWidth,
-                        ),
-                        child: DataTable(
-                          headingRowHeight: 46,
-                          dataRowMinHeight: 56,
-                          dataRowMaxHeight: 64,
-                          horizontalMargin: 16,
-                          columnSpacing: 16,
-                      columns: const [
-                        DataColumn(label: Text('DATE')),
-                        DataColumn(label: Text('CUSTOMER')),
-                        DataColumn(label: Text('SITE')),
-                        DataColumn(label: Text('SERVICE #')),
-                        DataColumn(label: Text('PLANT TYPE')),
-                        DataColumn(label: Text('STATUS')),
-                        DataColumn(label: Text('TECHNICIAN')),
-                        DataColumn(label: Text('PROFILE')),
-                      ],
-                      rows: filtered.map((s) {
-                        return DataRow(
-                          cells: [
-                            DataCell(
-                              Text(
-                                DateFormatter.formatDate(s.isCompleted ? (s.completedDate ?? s.serviceDate) : s.serviceDate),
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            DataCell(
-                              InkWell(
-                                onTap: () => context.go('/customers/${s.customerId}'),
-                                child: Text(
-                                  s.customerName,
-                                  style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary, fontSize: 13),
-                                ),
-                              ),
-                            ),
-                            DataCell(Text(s.siteName, style: const TextStyle(fontSize: 12))),
-                            DataCell(
-                              Text('Service #${s.serviceNumber}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                            ),
-                            DataCell(
-                              Text(s.plantType, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                            ),
-                            DataCell(
-                              ServiceStatusBadge(
-                                status: s.dynamicStatus,
-                                isDueSoon: s.isDueSoon,
-                              ),
-                            ),
-                            DataCell(
-                              Text(s.technicianName ?? '-', style: const TextStyle(fontSize: 12)),
-                            ),
-                            DataCell(
-                              IconButton(
-                                icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.secondary),
-                                onPressed: () => context.go('/customers/${s.customerId}'),
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+              ReportTable<ServiceModel>(
+                rows: filtered,
+                columns: [
+                  ReportColumn(
+                    label: 'Date',
+                    flex: 9,
+                    cell: (s) => Text(
+                      DateFormatter.formatDate(s.isCompleted ? (s.completedDate ?? s.serviceDate) : s.serviceDate),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-      ],
-    ),
-  ),
-);
+                  ReportColumn(
+                    label: 'Customer',
+                    flex: 13,
+                    role: ReportColumnRole.title,
+                    cell: (s) => InkWell(
+                      onTap: () => context.go('/customers/${s.customerId}'),
+                      child: Text(
+                        s.customerName,
+                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary, fontSize: 13),
+                      ),
+                    ),
+                  ),
+                  ReportColumn(
+                    label: 'Site',
+                    flex: 13,
+                    cell: (s) => Text(s.siteName.isNotEmpty ? s.siteName : '-', style: const TextStyle(fontSize: 12)),
+                  ),
+                  ReportColumn(
+                    label: 'Service #',
+                    width: 76,
+                    cell: (s) => Text(
+                      'Service #${s.serviceNumber}',
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                    ),
+                  ),
+                  ReportColumn(
+                    label: 'Plant Type',
+                    flex: 13,
+                    cell: (s) => Text(s.plantType, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  ),
+                  ReportColumn(
+                    label: 'Status',
+                    width: 140,
+                    role: ReportColumnRole.badge,
+                    cell: (s) => ServiceStatusBadge(
+                      status: s.dynamicStatus,
+                      isDueSoon: s.isDueSoon,
+                    ),
+                  ),
+                  ReportColumn(
+                    label: 'Technician',
+                    flex: 11,
+                    cell: (s) => Text(s.technicianName ?? '-', style: const TextStyle(fontSize: 12)),
+                  ),
+                  ReportColumn(
+                    label: 'Profile',
+                    width: 56,
+                    role: ReportColumnRole.actions,
+                    cell: (s) => IconButton(
+                      tooltip: 'View Customer Profile',
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.secondary),
+                      onPressed: () => context.go('/customers/${s.customerId}'),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }

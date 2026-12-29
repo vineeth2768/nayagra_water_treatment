@@ -58,7 +58,7 @@ class _MainLayoutState extends State<MainLayout> {
                       : null,
                 ),
                 Expanded(
-                  child: widget.child,
+                  child: SafeArea(top: false, child: widget.child),
                 ),
               ],
             ),

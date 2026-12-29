@@ -40,6 +40,10 @@ class AppTheme {
         ),
         margin: EdgeInsets.zero,
       ),
+      // Default side margins are 40px, which leaves too little room on phones.
+      dialogTheme: const DialogThemeData(
+        insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -50,6 +54,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(8),
           ),
           textStyle: const TextStyle(
+            fontFamily: 'Segoe UI',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -64,6 +69,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(8),
           ),
           textStyle: const TextStyle(
+            fontFamily: 'Segoe UI',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -74,6 +80,7 @@ class AppTheme {
           foregroundColor: AppColors.secondary,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           textStyle: const TextStyle(
+            fontFamily: 'Segoe UI',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

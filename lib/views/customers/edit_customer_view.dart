@@ -438,6 +438,7 @@ class _EditCustomerViewState extends State<EditCustomerView> {
                         const SizedBox(height: 16),
                         DropdownButtonFormField<int>(
                           initialValue: _serviceIntervalMonths,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Service Period / Frequency *',
                             prefixIcon: Icon(Icons.av_timer_rounded, size: 18),
@@ -494,6 +495,7 @@ class _EditCustomerViewState extends State<EditCustomerView> {
                             Expanded(
                               child: DropdownButtonFormField<int>(
                                 initialValue: _serviceIntervalMonths,
+                                isExpanded: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Service Period / Frequency *',
                                   prefixIcon: Icon(Icons.av_timer_rounded, size: 18),
@@ -959,12 +961,14 @@ class _EditCustomerViewState extends State<EditCustomerView> {
             children: [
               Icon(icon, size: 20, color: AppColors.secondary),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

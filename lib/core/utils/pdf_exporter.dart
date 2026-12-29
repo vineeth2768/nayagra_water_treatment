@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:web/web.dart' as web;
 import '../../models/customer_model.dart';
 import '../constants/app_constants.dart';
+import 'browser_download_stub.dart' if (dart.library.js_interop) 'browser_download_web.dart';
 import 'date_formatter.dart';
 
 class PdfExporter {
@@ -235,12 +235,7 @@ class PdfExporter {
         final base64String = base64Encode(bytes);
         final filename = 'Nayagra_Customers_${now.year}_${now.month.toString().padLeft(2, '0')}_${now.day.toString().padLeft(2, '0')}.pdf';
         final url = 'data:application/pdf;base64,$base64String';
-        final anchor = web.HTMLAnchorElement()
-          ..href = url
-          ..download = filename;
-        web.document.body?.append(anchor);
-        anchor.click();
-        anchor.remove();
+        startBrowserDownload(url: url, filename: filename);
       } catch (e) {
         debugPrint('Web PDF download error: $e');
       }
@@ -463,12 +458,7 @@ class PdfExporter {
         final filename = 'Nayagra_${cleanName}_Report.pdf';
         final base64String = base64Encode(bytes);
         final url = 'data:application/pdf;base64,$base64String';
-        final anchor = web.HTMLAnchorElement()
-          ..href = url
-          ..download = filename;
-        web.document.body?.append(anchor);
-        anchor.click();
-        anchor.remove();
+        startBrowserDownload(url: url, filename: filename);
       } catch (e) {
         debugPrint('Web PDF download error: $e');
       }

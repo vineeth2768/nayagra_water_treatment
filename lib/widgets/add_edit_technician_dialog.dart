@@ -152,6 +152,7 @@ class _AddEditTechnicianDialogState extends State<AddEditTechnicianDialog> {
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedRole,
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Designation / Specialization *',
                     prefixIcon: Icon(Icons.badge_outlined, size: 18),

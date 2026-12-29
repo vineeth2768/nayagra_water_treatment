@@ -273,9 +273,11 @@ class _LoginViewState extends State<LoginView> {
                                   children: [
                                     Icon(Icons.login_rounded, size: 18),
                                     SizedBox(width: 8),
-                                    Text(
-                                      'Sign In to CRM Portal',
-                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                    Flexible(
+                                      child: Text(
+                                        'Sign In to CRM Portal',
+                                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                      ),
                                     ),
                                   ],
                                 ),
